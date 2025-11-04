@@ -1,0 +1,173 @@
+
+model Service {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String   @unique // ex: "github", "youtube", "rss"
+  displayName   String   // ex: "GitHub"
+  type          String   // ex: "developer", "media"
+  requireAuth   Boolean  @default(false)
+  authType      String?  // "oauth2", "apiKey", "none"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  widgets       Widget[]
+  connections   ServiceConnection[]
+  widgetInstances WidgetInstance[]
+}
+
+model Widget {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  serviceId     String
+  name          String   // ex: "list_repos"
+  displayName   String   // ex: "List GitHub Repositories"
+  description   String?
+  configSchema  Json?    // paramètres configurables pour le widget (ex: city, limit, sort)
+  refreshRate   Int?     // par défaut, ex: 300 secondes
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  service       Service  @relation(fields: [serviceId], references: [id])
+  instances     WidgetInstance[]
+}
+
+model WidgetInstance {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String
+  widgetId      String
+  config        Json
+  refreshRate   Int
+  lastData      Json?
+  lastFetchedAt DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  widget        Widget   @relation(fields: [widgetId], references: [id])
+}
+
+model ServiceConnection {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String
+  serviceId     String
+  accessToken   String?
+  refreshToken  String?
+  expiresAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  service       Service  @relation(fields: [serviceId], references: [id])
+}
+
+
+
+Service	Définit un service (GitHub, YouTube, RSS, etc.)
+Widget	Définit un widget proposé par un service (préconfiguré par le développeur)
+WidgetInstance	Copie d’un widget personnalisée par l’utilisateur
+ServiceConnection	Liaison entre un utilisateur et un service authentifié
+
+
+
+---
+
+3. Flux de données complet
+*************************************************************************************************************************************
+
+Exemple : 
+
+[
+  service : 
+  {
+    "name": "github", 
+    "displayName": "GitHub",
+    "type": "developer",
+    "requireAuth": true,
+    "authType": "oauth2",
+    "widgets": [
+      {
+        "name": "list_repos",
+        "displayName": "List Repositories",
+        "description": "Displays all repositories for the authenticated user",
+        "configSchema": {
+          "visibility": ["all", "public", "private"],
+          "sort": ["created", "updated", "pushed"]
+        },
+        "refreshRate": 300
+      },
+      {
+        "name": "create_repo",
+        "displayName": "Create Repository",
+        "description": "Create a new GitHub repository",
+        "configSchema": {
+          "name": "string",
+          "private": "boolean"
+        }
+      }
+    ]
+  }
+]
+
+
+2 — L’utilisateur s’authentifie au service
+
+Il connecte son compte GitHub → une ServiceConnection est créée avec son accessToken.
+
+
+3 — Le dashboard liste les widgets disponibles
+
+Le front appelle /about.json ou /widgets/available :
+
+Tu retournes tous les Widget liés à un Service connecté ou public.
+
+Exemple :
+
+{
+  "service": "GitHub",
+  "widgets": [
+    { "id": "list_repos", "description": "Show all repositories" },
+    { "id": "create_repo", "description": "Create a new repository" }
+  ]
+}
+
+
+---
+
+4 — Ajout d'un widget par l'user à son dashboard
+
+Quand il choisit un widget :
+
+POST /widgets/instances
+{
+  "widgetId": "github.list_repos",
+  "refreshRate": 300
+}
+
+Le backend crée un WidgetInstance.
+
+5 — Le scheduler rafraîchit périodiquement
+
+Chaque WidgetInstance a un refreshRate
+le système recharge les données (lastData) via le bon service.
+
+
+Exemple :
+
+{
+  "service": "rss",
+  "widgets": [
+    {
+      "name": "rss_feed",
+      "displayName": "RSS Feed Reader",
+      "description": "Display recent posts from a RSS URL",
+      "configSchema": {
+        "url": "string",
+        "limit": "integer"
+      },
+      "refreshRate": 300
+    }
+  ]
+}
+
+Le config.url est propre à chaque utilisateur
+
+
+
+Souhaites-tu que je te prépare maintenant :
+
