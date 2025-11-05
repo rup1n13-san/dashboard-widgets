@@ -1,7 +1,6 @@
-import { Controller, Get, Post, Put, Delete, Param, Body } from '@nestjs/common';
+import { Controller, Get, Delete, Param, Body } from '@nestjs/common';
 import { ServiceService } from './service.service';
-import { CreateServiceDto } from './dtos/create.service.dto';
-import { UpdateServiceDto } from './dtos/update.service.dto';
+
 
 @Controller('services')
 export class ServiceController {
@@ -12,14 +11,20 @@ export class ServiceController {
     //     return this.serviceService.create(createServiceDto);
     // }
 
+    // Recuperer tous les services 
     @Get()
-    findAll() {
+    async getAllServices() {
         return this.serviceService.findAll();
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
+    async findOne(@Param('id') id: string) {
         return this.serviceService.findOne(id);
+    }
+    //  recupeerer les services publics
+    @Get('public')
+    async getPublicServices() {
+        return this.serviceService.findPublicServices();
     }
 
     // @Put(':id')
