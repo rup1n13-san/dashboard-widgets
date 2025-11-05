@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { ServiceModule } from './service/service.module';
 import { WidgetsModule } from './widgets/widgets.module';
 import { TrelloModule } from './trello/trello.module';
 
@@ -13,7 +14,7 @@ import { TrelloModule } from './trello/trello.module';
     ConfigModule.forRoot(),
     PrismaModule,
     AuthModule,
-    UsersModule,
+    UsersModule, ServiceModule,
     TrelloModule,
     WidgetsModule
   ],
