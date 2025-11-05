@@ -6,6 +6,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { TrelloModule } from './trello/trello.module';
+import { AboutModule } from './about/about.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { TrelloModule } from './trello/trello.module';
     AuthModule,
     UsersModule,
     TrelloModule,
+    AboutModule,
   ],
   controllers: [AppController],
   providers: [AppService],
