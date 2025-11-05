@@ -13,6 +13,7 @@ import { JwtService } from '@nestjs/jwt';
 import { randomBytes } from 'crypto';
 import { EmailService } from '../email/email.service';
 import { UsersService } from '../users/users.service';
+import { Provider } from '@prisma/client';
 
 /**
  * AuthService handles all authentication logic
@@ -116,7 +117,7 @@ export class AuthService {
   async oauthLogin(oauthUser: any) {
     const user = await this.usersService.findOrCreateOAuthUser(
       oauthUser.email,
-      oauthUser.provider,
+      oauthUser.provider.toUpperCase(),
       oauthUser.providerId,
       oauthUser.username,
     );
@@ -181,5 +182,38 @@ export class AuthService {
         createdAt: user.createdAt,
       },
     };
+  }
+
+  async loginUser(data: {
+    email: string;
+    password?: string;
+    provider?: string;
+    providerId?: string;
+    username?: string;
+  }) {
+    const { email, password, provider, providerId, username } = data;
+
+    if (password && !provider) {
+      const user = await this.usersService.validateLocalUser(email, password);
+      if (!user) {
+        throw new UnauthorizedException('Invalid credentials');
+      }
+
+      return this.generateAuthResponse(user);
+    }
+
+    if (provider && providerId) {
+      const normalizedProvider = provider.toUpperCase() as Provider;
+      const user = await this.usersService.findOrCreateOAuthUser(
+        email,
+        normalizedProvider,
+        providerId,
+        username,
+      );
+
+      return this.generateAuthResponse(user);
+    }
+
+    throw new BadRequestException('Invalid login request');
   }
 }

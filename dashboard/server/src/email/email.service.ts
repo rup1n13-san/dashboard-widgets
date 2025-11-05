@@ -23,7 +23,7 @@ export class EmailService {
     const mailOptions = {
       from: process.env.EMAIL_FROM || 'noreply@showtime.com',
       to: email,
-      subject: 'Vérification de votre compte ShowTime',
+      subject: 'Vérification de votre compte Widget-Dashboard',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2>Bonjour ${username},</h2>

@@ -130,24 +130,26 @@ export class UsersService {
       user = await this.prisma.prismaClient.user.create({
         data: {
           email,
-          // username is required in the Prisma schema, ensure we provide a string
           username: username ?? email.split('@')[0],
           provider,
           providerId,
           isEmailVerified: true,
         },
       });
-    } else if (!user.providerId && user.email === email) {
+    } else if (user.provider === 'LOCAL') {
       user = await this.prisma.prismaClient.user.update({
         where: { id: user.id },
-        data: { provider, providerId },
+        data: {
+          provider,
+          providerId,
+          isEmailVerified: true,
+        },
       });
     }
 
     return user;
   }
 
-  // Helpers used by AuthService
   async createLocalUser(email: string, username: string, password: string) {
     // Check existing
     const existing = await this.prisma.prismaClient.user.findUnique({

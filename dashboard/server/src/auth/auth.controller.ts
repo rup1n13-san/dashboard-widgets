@@ -53,7 +53,9 @@ export class AuthController {
   async resendVerification(
     @Body() resendVerificationDto: ResendVerificationDto,
   ) {
-    return await this.authService.resendVerificationEmail(resendVerificationDto);
+    return await this.authService.resendVerificationEmail(
+      resendVerificationDto,
+    );
   }
 
   /**
@@ -64,8 +66,10 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   async login(@Body() loginDto: LoginDto) {
-    const result = await this.authService.login(loginDto);
-    return result;
+    return await this.authService.loginUser({
+      email: loginDto.email,
+      password: loginDto.password,
+    });
   }
 
   /**
@@ -108,13 +112,28 @@ export class AuthController {
     // Passport will redirect to Google
   }
 
+  // @Get('google/callback')
+  // @UseGuards(AuthGuard('google'))
+  // async googleCallback(@Req() req: any, @Res() res: Response) {
+  //   const result = await this.authService.oauthLogin(req.user);
+  //   // return res.redirect(
+  //   //   `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
+  //   // );
+  //   return result;
+  // }
+
   @Get('google/callback')
   @UseGuards(AuthGuard('google'))
   async googleCallback(@Req() req: any, @Res() res: Response) {
-    const result = await this.authService.oauthLogin(req.user);
-    return res.redirect(
-      `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
-    );
+    const { email, username, providerId , provider} = req.user;
+    console.log(email, username, providerId, provider);
+    const result = await this.authService.loginUser({
+      email,
+      provider,
+      providerId,
+      username,
+    });
+    return res.json(result);
   }
 
   @Get('github')
@@ -123,27 +142,26 @@ export class AuthController {
     // Passport will redirect to GitHub
   }
 
+  // @Get('github/callback')
+  // @UseGuards(AuthGuard('github'))
+  // async githubCallback(@Req() req: any, @Res() res: Response) {
+  //   const result = await this.authService.oauthLogin(req.user);
+  //   // return res.redirect(
+  //   //   `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
+  //   // );
+  //   return result;
+  // }
+
   @Get('github/callback')
   @UseGuards(AuthGuard('github'))
   async githubCallback(@Req() req: any, @Res() res: Response) {
-    const result = await this.authService.oauthLogin(req.user);
-    return res.redirect(
-      `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
-    );
-  }
-
-  @Get('microsoft')
-  @UseGuards(AuthGuard('microsoft'))
-  microsoftLogin() {
-    // Passport will redirect to Microsoft
-  }
-
-  @Get('microsoft/callback')
-  @UseGuards(AuthGuard('microsoft'))
-  async microsoftCallback(@Req() req: any, @Res() res: Response) {
-    const result = await this.authService.oauthLogin(req.user);
-    return res.redirect(
-      `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
-    );
+    const { email, username, id } = req.user;
+    const result = await this.authService.loginUser({
+      email,
+      provider: 'GITHUB',
+      providerId: id,
+      username,
+    });
+    return res.json(result);
   }
 }
