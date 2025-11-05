@@ -22,7 +22,8 @@
     
   },
   "prisma":{
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node prisma/seed.ts",
+    "seed:github": "ts-node prisma/seed/github.seed.ts"
     
   },
   "dependencies": {
