@@ -2,13 +2,14 @@ import { Toaster } from 'react-hot-toast';
 import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 
 import PrivateRoute from './components/PrivateRoute';
-import { Sidebar } from './components/layout/Sidebar';
+
 import { ServicesProvider } from './context/ServicesContext';
 import { AuthProvider } from './hooks/useAuth';
 import HomePage from './pages/HomePage';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import OAuthCallback from './pages/auth/OAuthCallback';
+import Sidebar from './components/layout/Sidebar';
 
 function App() {
 	return (

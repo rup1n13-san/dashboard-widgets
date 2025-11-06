@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  // 🔹 Création du service Trello
+  //Création du service Trello
   const trelloService = await prisma.service.upsert({
     where: { name: 'trello' },
     update: {},
