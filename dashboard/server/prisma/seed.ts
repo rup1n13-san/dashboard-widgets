@@ -48,15 +48,15 @@ async function main() {
   console.log(trelloService);
 
   const googleSearchService = await prisma.service.upsert({
-    where: { name: 'google_web_search' },
+    where: { name: 'google' },
     update: {},
     create: {
-      name: 'google_web_search',
-      displayName: 'Google Web Search',
-      type: 'search',
+      name: 'google',
+      displayName: 'Google',
+      type: 'utility',
       requireAuth: false,
       authType: 'none',
-      apiBaseUrl: 'https://www.googleapis.com/customsearch/v1',
+      apiBaseUrl: 'https://www.googleapis.com',
       widgets: {
         create: [
           {
@@ -64,7 +64,7 @@ async function main() {
             displayName: 'Recherche Web',
             description:
               'Effectue une recherche web via Google Custom Search API',
-            endpoint: '',
+            endpoint: '/customsearch/v1',
             configSchema: {
               type: 'object',
               properties: {

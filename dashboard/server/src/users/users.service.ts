@@ -122,7 +122,7 @@ export class UsersService {
   ) {
     let user = await this.prisma.prismaClient.user.findFirst({
       where: {
-        OR: [{ providerId, provider }, { email }],
+        OR: [{ providerId, provider: provider }, { email }],
       },
     });
 
