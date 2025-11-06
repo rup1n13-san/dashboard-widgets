@@ -168,6 +168,7 @@ export class AuthService {
     const accessToken = this.jwtService.sign(payload);
 
     // Return token and sanitized user object (no password)
+    //The generated JWT consists of three parts separated by dots: header, payload, and signature
     return {
       access_token: accessToken,
       tokenType: 'Bearer',

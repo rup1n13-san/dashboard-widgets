@@ -20,7 +20,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       (email ? email.split('@')[0] : undefined);
 
     return {
-      provider: 'google',
+      provider: 'GOOGLE',
       providerId: profile?.id,
       email,
       username,

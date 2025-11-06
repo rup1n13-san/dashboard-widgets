@@ -1,39 +1,42 @@
-import { Controller, Get, Delete, Param, Body } from '@nestjs/common';
+import { Controller, Delete, Get, Param, UseGuards } from '@nestjs/common';
 import { ServiceService } from './service.service';
-
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 
 @Controller('services')
 export class ServiceController {
-    constructor(private readonly serviceService: ServiceService) {}
+  constructor(private readonly serviceService: ServiceService) {}
 
-    // @Post()
-    // create(@Body() createServiceDto: CreateServiceDto) {
-    //     return this.serviceService.create(createServiceDto);
-    // }
+  // @Post()
+  // create(@Body() createServiceDto: CreateServiceDto) {
+  //     return this.serviceService.create(createServiceDto);
+  // }
 
-    // Recuperer tous les services 
-    @Get()
-    async getAllServices() {
-        return this.serviceService.findAll();
-    }
+  // Recuperer tous les services
+  @Get()
+  async getAllServices() {
+    return this.serviceService.findAll();
+  }
 
-    @Get(':id')
-    async findOne(@Param('id') id: string) {
-        return this.serviceService.findOne(id);
-    }
-    //  recupeerer les services publics
-    @Get('public')
-    async getPublicServices() {
-        return this.serviceService.findPublicServices();
-    }
+  // Get public services
+  @Get('public')
+  async getPublicServices() {
+    return this.serviceService.findPublicServices();
+  }
 
-    // @Put(':id')
-    // update(@Param('id') id: string, @Body() updateServiceDto: UpdateServiceDto) {
-    //     return this.serviceService.update(id, updateServiceDto);
-    // }
+  // Get connected services for current user
+  @Get('connected')
+  @UseGuards(JwtAuthGuard)
+  async getConnectedServices(@CurrentUser() user: any) {
+    return this.serviceService.findConnectedServices(user.id);
+  } // Get service by ID
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return this.serviceService.findOne(id);
+  }
 
-    @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.serviceService.remove(id);
-    }
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.serviceService.remove(id);
+  }
 }

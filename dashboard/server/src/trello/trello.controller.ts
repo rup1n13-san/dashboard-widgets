@@ -27,7 +27,7 @@ export class TrelloController {
     return res.redirect(redirectUrl);
   }
 
-  // 🔹 Callback pour test direct via query string (token et userId)
+  // Callback pour test direct via query string (token et userId)
   @Get('callback')
   async callback(
     @Query('token') token?: string,
@@ -47,7 +47,7 @@ export class TrelloController {
     }
   }
 
-  // 🔹 Endpoint pour frontend : sauvegarde token via POST
+  // Endpoint pour frontend : sauvegarde token via POST
   @Post('save-token')
   async saveToken(@Body() body: { token: string; userId: string }) {
     const { token, userId } = body;
@@ -59,13 +59,13 @@ export class TrelloController {
     return { message: 'Connexion Trello sauvegardée', userId };
   }
 
-  // 🔹 Affiche les tableaux Trello
+  // Affiche les tableaux Trello
   @Get('boards')
   async getBoards(@Query('userId') userId: string) {
     return this.trelloService.getBoards(userId);
   }
 
-  // 🔹 Affiche les cartes d’un tableau
+  // Affiche les cartes d’un tableau
   @Get('cards')
   async getCards(
     @Query('userId') userId: string,
