@@ -23,7 +23,7 @@ import React from 'react';
             {/* Add Widget Button */}
             <button 
                 onClick={onAddWidget}
-                class="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-5 py-1.5 rounded-lg font-bold text-sm transition-colors"
+                class="flex items-center gap-2 cursor-pointer bg-purple-600 hover:bg-purple-700 text-white px-5 py-1.5 rounded-lg font-bold text-sm transition-colors"
             >
                 <span className="text-lg font-bold">+</span>
                 Add Widget

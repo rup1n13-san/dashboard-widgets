@@ -143,7 +143,7 @@ import { useState } from 'react';
                 <button
                     onClick={handleNext}
                     disabled={!selectedService}
-                    className="w-full bg-primary hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-colors"
+                    className="w-full bg-purple-600 cursor-pointer hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-colors"
                 >
                     Next
                 </button>
@@ -153,7 +153,7 @@ import { useState } from 'react';
                 <div className="space-y-4">
                 <button
                     onClick={handleBack}
-                    className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
+                    className="flex items-center cursor-pointer gap-2 text-gray-600 hover:text-gray-900 mb-4"
                 >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -186,7 +186,7 @@ import { useState } from 'react';
                 <button
                     onClick={handleAddWidget}
                     disabled={!selectedWidgetType}
-                    className="w-full bg-primary hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-colors"
+                    className="w-full bg-purple-600 cursor-pointer hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-colors"
                 >
                     Add Widget
                 </button>
