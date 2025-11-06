@@ -6,7 +6,7 @@ const WidgetCard = ({ widget, onRefresh, onSettings, onDelete }) => {
         <div className="flex items-start justify-between p-5 border-b border-gray-100">
             <div className="flex items-center gap-3 flex-1">
             <div 
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-semibold text-xs flex-shrink-0"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-white font-semibold text-xs shrink-0"
                 style={{ backgroundColor: widget.serviceColor }}
             >
                 {widget.serviceIcon}
