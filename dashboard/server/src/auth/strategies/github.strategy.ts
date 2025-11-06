@@ -20,7 +20,7 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
       (email && email.split('@')[0]);
 
     return {
-      provider: 'github',
+      provider: 'GITHUB',
       providerId: profile?.id,
       email,
       username,

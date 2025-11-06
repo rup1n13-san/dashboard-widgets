@@ -6,11 +6,6 @@ import toast from 'react-hot-toast';
 // Création du contexte
 const AuthContext = createContext();
 
-// Hook personnalisé pour utiliser le contexte d'auth
-export function useAuth() {
-  return useContext(AuthContext);
-}
-
 // Fournisseur du contexte d'authentification
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -42,7 +37,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('auth_token', data.token);
       setUser(data.user);
       toast.success('Connexion réussie!');
-      navigate('/dashboard');
+      navigate('/');
     } catch (error) {
       toast.error('Email ou mot de passe incorrect');
       throw error;
