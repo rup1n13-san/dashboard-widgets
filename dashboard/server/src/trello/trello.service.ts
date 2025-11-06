@@ -1,8 +1,8 @@
-import { HttpService } from '@nestjs/axios';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TrelloService {
@@ -14,7 +14,7 @@ export class TrelloService {
     private readonly config: ConfigService,
   ) {}
 
-  // Sauvegarde ou met à jour la connexion d’un utilisateur
+  // 🔹 Sauvegarde ou met à jour la connexion d’un utilisateur
   async saveConnection(
     userId: string,
     accessToken: string,
@@ -27,37 +27,14 @@ export class TrelloService {
     if (!service)
       throw new InternalServerErrorException('Service Trello non trouvé');
 
-    // Recherche d'une connexion existante
-    const existingConnection = await this.prisma.serviceConnection.findFirst({
-      where: {
-        AND: [{ userId: userId }, { serviceId: service.id }],
-      },
+    return this.prisma.prismaClient.serviceConnection.upsert({
+      where: { userId_serviceId: { userId, serviceId: service.id } },
+      update: { accessToken, refreshToken, updatedAt: new Date() },
+      create: { userId, serviceId: service.id, accessToken, refreshToken },
     });
-
-    if (existingConnection) {
-      // Mise à jour si la connexion existe
-      return this.prisma.serviceConnection.update({
-        where: { id: existingConnection.id },
-        data: {
-          accessToken,
-          refreshToken,
-          updatedAt: new Date(),
-        },
-      });
-    } else {
-      // Création d'une nouvelle connexion
-      return this.prisma.serviceConnection.create({
-        data: {
-          userId,
-          serviceId: service.id,
-          accessToken,
-          refreshToken,
-        },
-      });
-    }
   }
 
-  // Récupère les tableaux (boards) Trello de l'utilisateur
+  // 🔹 Récupère les tableaux Trello de l’utilisateur
   async getBoards(userId: string) {
     const connection = await this.getUserConnection(userId);
     const apiKey = this.config.get<string>('TRELLO_CLIENT_ID');
@@ -66,7 +43,7 @@ export class TrelloService {
     return response.data;
   }
 
-  // Récupère les cartes (cards) d'un tableau Trello
+  // 🔹 Récupère les cartes d’un tableau
   async getCards(userId: string, boardId: string) {
     const connection = await this.getUserConnection(userId);
     const apiKey = this.config.get<string>('TRELLO_CLIENT_ID');
