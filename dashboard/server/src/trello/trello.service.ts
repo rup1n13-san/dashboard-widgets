@@ -1,8 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
 import { HttpService } from '@nestjs/axios';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TrelloService {
@@ -27,26 +27,34 @@ export class TrelloService {
     if (!service)
       throw new InternalServerErrorException('Service Trello non trouvé');
 
-    // Correction de la syntaxe pour MongoDB
-    return this.prisma.serviceConnection.upsert({
+    // Recherche d'une connexion existante
+    const existingConnection = await this.prisma.serviceConnection.findFirst({
       where: {
-        userId_serviceId: {
-          userId: userId,
-          serviceId: service.id,
-        },
-      },
-      update: {
-        accessToken,
-        refreshToken,
-        updatedAt: new Date(),
-      },
-      create: {
-        userId,
-        serviceId: service.id,
-        accessToken,
-        refreshToken,
+        AND: [{ userId: userId }, { serviceId: service.id }],
       },
     });
+
+    if (existingConnection) {
+      // Mise à jour si la connexion existe
+      return this.prisma.serviceConnection.update({
+        where: { id: existingConnection.id },
+        data: {
+          accessToken,
+          refreshToken,
+          updatedAt: new Date(),
+        },
+      });
+    } else {
+      // Création d'une nouvelle connexion
+      return this.prisma.serviceConnection.create({
+        data: {
+          userId,
+          serviceId: service.id,
+          accessToken,
+          refreshToken,
+        },
+      });
+    }
   }
 
   // Récupère les tableaux (boards) Trello de l'utilisateur

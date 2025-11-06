@@ -112,8 +112,10 @@ export class AuthController {
   @UseGuards(AuthGuard('google'))
   async googleCallback(@Req() req: any, @Res() res: Response) {
     const result = await this.authService.oauthLogin(req.user);
+
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     return res.redirect(
-      `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
+      `${frontendUrl}/auth/success?token=${result.access_token}`,
     );
   }
 
