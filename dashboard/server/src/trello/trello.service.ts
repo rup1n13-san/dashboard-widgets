@@ -67,7 +67,7 @@ export class TrelloService {
     return response.data;
   }
 
-  // 🔹 Vérifie la connexion Trello de l’utilisateur
+  // Vérifie la connexion Trello de l’utilisateur
   private async getUserConnection(userId: string) {
     const service = await this.prisma.prismaClient.service.findUnique({
       where: { name: 'trello' },
