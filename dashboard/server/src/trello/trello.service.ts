@@ -14,7 +14,7 @@ export class TrelloService {
     private readonly config: ConfigService,
   ) {}
 
-  // 🔹 Sauvegarde ou met à jour la connexion d’un utilisateur
+  // Sauvegarde ou met à jour la connexion d’un utilisateur
   async saveConnection(
     userId: string,
     accessToken: string,
@@ -34,7 +34,7 @@ export class TrelloService {
     });
   }
 
-  // 🔹 Récupère les tableaux Trello de l’utilisateur
+  // Récupère les tableaux Trello de l’utilisateur
   async getBoards(userId: string) {
     const connection = await this.getUserConnection(userId);
     const apiKey = this.config.get<string>('TRELLO_CLIENT_ID');
@@ -43,7 +43,7 @@ export class TrelloService {
     return response.data;
   }
 
-  // 🔹 Récupère les cartes d’un tableau
+  // Récupère les cartes d’un tableau
   async getCards(userId: string, boardId: string) {
     const connection = await this.getUserConnection(userId);
     const apiKey = this.config.get<string>('TRELLO_CLIENT_ID');
@@ -52,7 +52,7 @@ export class TrelloService {
     return response.data;
   }
 
-  // 🔹 Vérifie la connexion Trello de l’utilisateur
+  // Vérifie la connexion Trello de l’utilisateur
   private async getUserConnection(userId: string) {
     const service = await this.prisma.prismaClient.service.findUnique({
       where: { name: 'trello' },

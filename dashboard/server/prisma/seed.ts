@@ -102,6 +102,73 @@ async function main() {
 
   console.log('Service Google Web Search ajouté avec son widget :');
   console.log(googleSearchService);
+
+  // creation ou mise à jour du service
+  const githubService = await prisma.service.upsert({
+    where: { name: 'github' },
+    update: {},
+    create: {
+      name: 'github',
+      displayName: 'GitHub',
+      type: 'developer',
+      requireAuth: false,
+      authType: null,
+      apiBaseUrl: 'https://api.github.com',
+      widgets: {
+        create: [
+          {
+            name: 'last_repositories',
+            displayName: 'Derniers dépôts',
+            description:
+              'Affiche les dépôts publics récents d’un utilisateur GitHub',
+            endpoint: '/user/repos',
+            configSchema: {
+              type: 'object',
+              properties: {
+                username: { type: 'string', title: 'utilisateur GitHub' },
+              },
+              required: ['username'],
+            },
+            refreshRate: 300,
+          },
+          {
+            name: 'last_commits',
+            displayName: 'Derniers commits',
+            description: 'Affiche les derniers commits d’un dépôt spécifique',
+            endpoint: '/github/commits',
+            configSchema: {
+              type: 'object',
+              properties: {
+                owner: { type: 'string', title: 'Propriétaire du dépôt' },
+                repo: { type: 'string', title: 'Nom du dépôt' },
+              },
+              required: ['owner', 'repo'],
+            },
+            refreshRate: 180,
+          },
+          {
+            name: 'pull_requests',
+            displayName: 'Pull Requests',
+            description: 'Affiche les pull requests ouvertes d’un dépôt GitHub',
+            endpoint: '/github/pulls',
+            configSchema: {
+              type: 'object',
+              properties: {
+                owner: { type: 'string', title: 'Propriétaire du dépôt' },
+                repo: { type: 'string', title: 'Nom du dépôt' },
+              },
+              required: ['owner', 'repo'],
+            },
+            refreshRate: 300,
+          },
+        ],
+      },
+    },
+    include: { widgets: true },
+  });
+
+  console.log(' Github service added successfully: ');
+  console.log(githubService);
 }
 
 main()

@@ -18,7 +18,8 @@ async function main() {
           {
             name: 'last_repositories',
             displayName: 'Derniers dépôts',
-            description: 'Affiche les dépôts publics récents d’un utilisateur GitHub',
+            description:
+              'Affiche les dépôts publics récents d’un utilisateur GitHub',
             endpoint: '/github/repositories',
             configSchema: {
               type: 'object',
@@ -27,7 +28,7 @@ async function main() {
               },
               required: ['username'],
             },
-            refreshRate: 300, // 5min
+            refreshRate: 300,
           },
           {
             name: 'last_commits',
@@ -66,11 +67,12 @@ async function main() {
   });
 
   console.log('Service GitHub ajouté avec ses widgets :');
-  console.table(githubService.widgets.map((w) => ({
-    name: w.name,
-    endpoint: w.endpoint,
-    refreshRate: w.refreshRate,
-  })));
+  console.log(githubService);
+  // console.table(githubService.widgets.map((w) => ({
+  //   name: w.name,
+  //   endpoint: w.endpoint,
+  //   refreshRate: w.refreshRate,
+  // })));
 }
 
 main()
@@ -81,7 +83,6 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-
 
 // await prisma.service.create({
 //     data: {
