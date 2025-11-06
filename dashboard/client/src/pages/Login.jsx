@@ -1,18 +1,22 @@
 import { motion } from 'framer-motion';
 import { LockIcon, LogInIcon, MailIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export function Login() {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const { login, isLoginLoading, loginError } = useAuth();
+	const navigate = useNavigate();
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 		try {
-			await login({ email, password });
+			const success = await login({ email, password });
+			if (success) {
+				navigate('/');
+			}
 		} catch (err) {
 			// error state handled by hook
 		}
