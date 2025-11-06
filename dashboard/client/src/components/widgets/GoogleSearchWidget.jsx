@@ -2,7 +2,7 @@ import { RefreshCw, Search, Settings, X } from 'lucide-react';
 import { useState } from 'react';
 import axiosClient from '../../api/axiosClient';
 
-export function GoogleSearchWidget({ widget, onRemove }) {
+const GoogleSearchWidget = ({ widget, instance, onDelete }) => {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [isLoading, setIsLoading] = useState(false);
 	const [results, setResults] = useState(null);
@@ -51,7 +51,7 @@ export function GoogleSearchWidget({ widget, onRemove }) {
 							<Settings className='w-4 h-4 text-gray-600 group-hover:text-gray-900' />
 						</button>
 						<button
-							onClick={() => onRemove(widget.id)}
+							onClick={() => onDelete(instance?.id)}
 							className='p-1.5 rounded-lg hover:bg-red-50 transition-colors group'
 						>
 							<X className='w-4 h-4 text-red-600 group-hover:text-red-700' />
@@ -129,4 +129,6 @@ export function GoogleSearchWidget({ widget, onRemove }) {
 			)}
 		</>
 	);
-}
+};
+
+export default GoogleSearchWidget;

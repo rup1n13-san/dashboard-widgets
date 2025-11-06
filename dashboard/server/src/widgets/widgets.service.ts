@@ -1,44 +1,148 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateWidgetInstanceDto } from './dto/create-widget-instance.dto';
+import { UpdateWidgetInstanceDto } from './dto/update-widget-instance.dto';
 
 @Injectable()
 export class WidgetsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // Récupérer tous les widgets
   async findAll() {
-    const widgets = await this.prisma.prismaClient.widget.findMany({
-      include: {
-        service: true,
-      },
-    });
-
-    return widgets;
+    return this.prisma.prismaClient.widget.findMany();
   }
 
-  //Recuperer les widgets d'un service
-  async findByService(serviceId: string) {
-    return await this.prisma.prismaClient.widget.findMany({
-      where: { serviceId },
-      include: {
-        service: true,
-      },
-    });
-  }
-
-  // Récupérer un widget par ID
   async findOne(id: string) {
     const widget = await this.prisma.prismaClient.widget.findUnique({
       where: { id },
+    });
+    if (!widget) throw new NotFoundException('Widget not found');
+    return widget;
+  }
+
+  async findByService(serviceId: string) {
+    return this.prisma.prismaClient.widget.findMany({
+      where: { serviceId },
+    });
+  }
+
+  // Widget Instances
+  async getUserWidgetInstances(userId: string) {
+    return this.prisma.prismaClient.widgetInstance.findMany({
+      where: { userId },
       include: {
-        service: true,
+        widget: {
+          include: {
+            service: true,
+          },
+        },
+      },
+    });
+  }
+
+  async createWidgetInstance(userId: string, dto: CreateWidgetInstanceDto) {
+    // Verify widget exists
+    const widget = await this.prisma.prismaClient.widget.findUnique({
+      where: { id: dto.widgetId },
+      include: { service: true },
+    });
+    if (!widget) throw new NotFoundException('Widget not found');
+
+    // Create instance with default refresh rate if not provided
+    return this.prisma.prismaClient.widgetInstance.create({
+      data: {
+        userId,
+        widgetId: dto.widgetId,
+        config: dto.config,
+        refreshRate: dto.refreshRate ?? widget.refreshRate ?? 300, // default 5 minutes
+      },
+      include: {
+        widget: {
+          include: {
+            service: true,
+          },
+        },
+      },
+    });
+  }
+
+  async updateWidgetInstance(
+    id: string,
+    userId: string,
+    dto: UpdateWidgetInstanceDto,
+  ) {
+    // Verify instance exists and belongs to user
+    const exists = await this.prisma.prismaClient.widgetInstance.findFirst({
+      where: { id, userId },
+    });
+    if (!exists) throw new NotFoundException('Widget instance not found');
+
+    return this.prisma.prismaClient.widgetInstance.update({
+      where: { id },
+      data: dto,
+      include: {
+        widget: {
+          include: {
+            service: true,
+          },
+        },
+      },
+    });
+  }
+
+  async deleteWidgetInstance(id: string, userId: string) {
+    // Verify instance exists and belongs to user
+    const exists = await this.prisma.prismaClient.widgetInstance.findFirst({
+      where: { id, userId },
+    });
+    if (!exists) throw new NotFoundException('Widget instance not found');
+
+    await this.prisma.prismaClient.widgetInstance.delete({
+      where: { id },
+    });
+  }
+
+  // Get widget counts by service for a user
+  async getWidgetCountsByService(userId: string) {
+    const counts = await this.prisma.prismaClient.service.findMany({
+      where: {
+        // Only services that have widgets
+        widgets: {
+          some: {},
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        _count: {
+          select: {
+            // Total available widgets for this service
+            widgets: true,
+          },
+        },
+        // Count of actual instances this user has
+        widgets: {
+          include: {
+            instances: {
+              where: {
+                userId,
+              },
+            },
+          },
+        },
       },
     });
 
-    if (!widget) {
-      throw new NotFoundException(`Widget with ID ${id} not found`);
-    }
-
-    return widget;
+    // Transform to add instance count
+    return counts.map((service) => ({
+      id: service.id,
+      name: service.name,
+      displayName: service.displayName,
+      totalWidgets: service._count.widgets,
+      activeInstances: service.widgets.reduce(
+        (sum, widget) => sum + widget.instances.length,
+        0,
+      ),
+    }));
   }
 }

@@ -42,6 +42,12 @@ function useProvideAuth() {
 			if (data?.access_token) {
 				localStorage.setItem('token', data.access_token);
 				setUser(data.user || null);
+				// Notify other contexts that auth changed (widgets, services)
+				try {
+					window.dispatchEvent(new Event('auth:changed'));
+				} catch {
+					// noop
+				}
 				toast.success('Signed in');
 				return true; // Signal successful login
 			}
@@ -74,6 +80,11 @@ function useProvideAuth() {
 	const logout = () => {
 		localStorage.removeItem('token');
 		setUser(null);
+		try {
+			window.dispatchEvent(new Event('auth:changed'));
+		} catch {
+			// noop
+		}
 		window.location.href = '/login';
 	};
 
