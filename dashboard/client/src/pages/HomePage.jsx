@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import Layout from '../components/layout/layout';
-import WidgetCard from '../components/widgets/WidgetCard';
+import WidgetRenderer from '../components/widgets/WidgetRenderer';
 import AddWidgetModal from '../components/widgets/addWidgetModal';
-import { mockServices, mockWidgets } from '../data/mockData';
-
-import { GoogleSearchWidget } from '../components/widgets/GoogleSearchWidget';
+import { useServices } from '../context/ServicesContext';
+import { useWidgets } from '../context/WidgetsContext';
 
 //  function HomePage() {
 //  	const { user, logout } = useAuth();
@@ -38,14 +36,13 @@ import { GoogleSearchWidget } from '../components/widgets/GoogleSearchWidget';
 //  									className='ml-2 px-3 py-1 bg-red-50 text-red-600 rounded-md text-sm hover:bg-red-100'
 //  								>
 //  									Logout
-//  								</button>
-//  							</div>
+//  						</button>
 //  						) : (
 //  							<div className='text-sm text-gray-500'>Not signed in</div>
 //  						)}
 //  					</div>
 //  				</div>
-
+//
 //  				{/* Widget Test Area */}
 //  				<div className='max-w-xl mx-auto'>
 //  					<GoogleSearchWidget widget={widget} onRemove={handleRemoveWidget} />
@@ -53,93 +50,53 @@ import { GoogleSearchWidget } from '../components/widgets/GoogleSearchWidget';
 //  			</div>
 //  		</div>
 //  	);
-//  }
+//   }
 
 const HomePage = () => {
-	const [services] = useState(mockServices);
-	const [widgets, setWidgets] = useState(mockWidgets);
 	const [isModalOpen, setIsModalOpen] = useState(false);
-
-	const handleServiceClick = (service) => {
-		console.log('Service clicked:', service);
-	};
+	const { services } = useServices();
+	const widgetsCtx = useWidgets();
+	const widgets = widgetsCtx.widgets || [];
+	console.log('widgets loaded:', widgets);
 
 	const handleAddWidget = () => {
 		setIsModalOpen(true);
 	};
 
-	const handleAddWidgetSubmit = (newWidget) => {
-		setWidgets([...widgets, newWidget]);
-
-		setTimeout(() => {
-			setWidgets((prevWidgets) =>
-				prevWidgets.map((w) =>
-					w.id === newWidget.id
-						? {
-								...w,
-								isLoading: false,
-								subtitle: 'Data loaded successfully',
-								mainContent: 'Sample data'
-						  }
-						: w
-				)
-			);
-		}, 2000);
-	};
-
-	const handleRefreshWidget = (widgetId) => {
-		setWidgets(widgets.map((w) => (w.id === widgetId ? { ...w, isLoading: true } : w)));
-
-		setTimeout(() => {
-			setWidgets(widgets.map((w) => (w.id === widgetId ? { ...w, isLoading: false } : w)));
-		}, 1000);
+	const handleRefreshWidgetInstance = async () => {
+		try {
+			await widgetsCtx.loadWidgets();
+		} catch (e) {
+			console.error(e);
+		}
 	};
 
 	const handleSettingsWidget = (widgetId) => {
 		console.log('Settings widget:', widgetId);
 	};
 
-	const handleDeleteWidget = (widgetId) => {
+	const handleDeleteWidgetInstance = async (widgetId) => {
 		if (window.confirm('Supprimer ce widget ?')) {
-			setWidgets(widgets.filter((w) => w.id !== widgetId));
+			await widgetsCtx.removeWidget(widgetId);
 		}
 	};
 
-	const handleRemoveWidget = () => {
-		console.log('Widget removed');
-	};
-
-	const handleToggleTheme = () => {
-		console.log('Toggle theme');
-	};
-
-	const googleWidget = {
-		id: 'google-search-1',
-		service: 'Google Search',
-		title: 'Web Search',
-		color: '#4285F4'
-	};
 
 	return (
 		<>
-			<Layout
-				services={services}
-				onServiceClick={handleServiceClick}
-				onAddWidget={handleAddWidget}
-				onToggleTheme={handleToggleTheme}
-			>
+			<div className='w-full px-4 sm:px-6 lg:px-8'>
 				{widgets.length > 0 ? (
 					<div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-						{widgets.map((widget) => (
-							<WidgetCard
-								key={widget.id}
-								widget={widget}
-								onRefresh={handleRefreshWidget}
+						{widgets.map((instance) => (
+							<WidgetRenderer
+								key={instance.id}
+								widget={instance.widget}
+								instance={instance}
+								onRefresh={handleRefreshWidgetInstance}
 								onSettings={handleSettingsWidget}
-								onDelete={handleDeleteWidget}
+								onDelete={handleDeleteWidgetInstance}
 							/>
 						))}
-						<GoogleSearchWidget widget={googleWidget} onRemove={handleRemoveWidget} />
 					</div>
 				) : (
 					<div className='flex flex-col items-center justify-center py-20 text-center'>
@@ -155,13 +112,12 @@ const HomePage = () => {
 						</button>
 					</div>
 				)}
-			</Layout>
+			</div>
 
 			<AddWidgetModal
 				isOpen={isModalOpen}
 				onClose={() => setIsModalOpen(false)}
 				services={services}
-				onAddWidget={handleAddWidgetSubmit}
 			/>
 		</>
 	);
