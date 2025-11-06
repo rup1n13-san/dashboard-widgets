@@ -5,7 +5,7 @@ import Header from './Header';
     const Layout = ({ children, services, onServiceClick, onAddWidget, onToggleTheme }) => {
     return (
         <div className="flex h-screen overflow-hidden bg-gray-50">
-        <Sidebar services={services} onServiceClick={onServiceClick} />
+        {/* <Sidebar services={services} onServiceClick={onServiceClick} /> */}
         
         <main className="flex-1 flex flex-col overflow-hidden">
             <Header onAddWidget={onAddWidget} onToggleTheme={onToggleTheme} />
