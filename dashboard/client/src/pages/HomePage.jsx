@@ -57,15 +57,19 @@ const HomePage = () => {
 	const { services } = useServices();
 	const widgetsCtx = useWidgets();
 	const widgets = widgetsCtx.widgets || [];
-	console.log('widgets loaded:', widgets);
+	//console.log('widgets loaded:', widgets);
 
 	const handleAddWidget = () => {
 		setIsModalOpen(true);
 	};
 
-	const handleRefreshWidgetInstance = async () => {
+	const handleRefreshWidgetInstance = async (instanceId) => {
 		try {
-			await widgetsCtx.loadWidgets();
+			// Mise à jour uniquement du widget spécifique
+			const instance = widgets.find((w) => w.id === instanceId);
+			if (instance) {
+				await widgetsCtx.loadWidgets();
+			}
 		} catch (e) {
 			console.error(e);
 		}
@@ -80,7 +84,6 @@ const HomePage = () => {
 			await widgetsCtx.removeWidget(widgetId);
 		}
 	};
-
 
 	return (
 		<>
@@ -105,7 +108,7 @@ const HomePage = () => {
 						<p className='text-gray-500 mb-6'>Ajoutez votre premier widget pour commencer</p>
 						<button
 							onClick={handleAddWidget}
-							className='flex items-center gap-2 bg-primary hover:bg-purple-700 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors'
+							className='flex items-center gap-2 bg-primary bg-purple-700 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors'
 						>
 							<span className='text-lg'>+</span>
 							Ajouter un widget

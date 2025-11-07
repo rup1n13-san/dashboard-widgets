@@ -15,14 +15,6 @@ export class GoogleSearchService {
   private readonly searchEngineId: string;
   private readonly apiBaseUrl = 'https://www.googleapis.com/customsearch/v1';
 
-  // Configuration constante
-  private static readonly CONFIG = {
-    MAX_RESULTS: 10,
-    SAFE_SEARCH: 'active',
-    LANGUAGE: 'fr',
-    TIMEOUT: 5000,
-  } as const;
-
   // Messages d'erreur
   private static readonly ERRORS = {
     CONFIG_MISSING: "Configuration de l'API Google Search manquante",

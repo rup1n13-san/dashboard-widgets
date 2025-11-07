@@ -5,6 +5,7 @@ import { useWidgets } from '../../context/WidgetsContext';
 const AddWidgetModal = ({ isOpen, onClose, services, onAddWidget }) => {
 	const [selectedService, setSelectedService] = useState('');
 	const [selectedWidgetType, setSelectedWidgetType] = useState('');
+	const [refreshRate, setRefreshRate] = useState(600); // Default 10 minutes
 	const [step, setStep] = useState(1);
 	// 1 = select service, 2 = select widget type
 
@@ -73,6 +74,7 @@ const AddWidgetModal = ({ isOpen, onClose, services, onAddWidget }) => {
 				serviceColor: service.color,
 				title: widgetType.name,
 				type: selectedWidgetType,
+				refreshRate: refreshRate,
 				config: {}
 			};
 
@@ -214,10 +216,25 @@ const AddWidgetModal = ({ isOpen, onClose, services, onAddWidget }) => {
 								</div>
 							</div>
 
+							<div className='mt-4'>
+								<label className='block text-sm font-medium text-gray-700 mb-2'>
+									Refresh Interval (seconds)
+								</label>
+								<input
+									type='number'
+									min='300'
+									step='60'
+									defaultValue='600'
+									className='w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none'
+									onChange={(e) => setRefreshRate(Math.max(300, parseInt(e.target.value)))}
+								/>
+								<p className='text-xs text-gray-500 mt-1'>Minimum 300 seconds (5 minutes)</p>
+							</div>
+
 							<button
 								onClick={handleAddWidget}
 								disabled={!selectedWidgetType}
-								className='w-full bg-purple-600 cursor-pointer hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-colors'
+								className='w-full mt-6 bg-purple-600 cursor-pointer hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg transition-colors'
 							>
 								Add Widget
 							</button>
