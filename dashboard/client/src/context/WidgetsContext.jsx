@@ -34,8 +34,12 @@ export function WidgetsProvider({ children }) {
 
   const addWidget = async (payload) => {
     try {
-      // optimistic UI: you could push a temporary widget here if desired
-      const res = await servicesApi.createUserWidget(payload);
+      // Ensure refreshRate is set with a default if not provided
+      const widgetPayload = {
+        ...payload,
+        refreshRate: payload.refreshRate || 600, // Default 10 minutes if not specified
+      };
+      const res = await servicesApi.createUserWidget(widgetPayload);
       const created = res.data;
       setWidgets((prev) => [...prev, created]);
       toast.success('Widget ajouté');

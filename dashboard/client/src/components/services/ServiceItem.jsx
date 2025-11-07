@@ -1,5 +1,9 @@
+import { getServiceIcon } from "../../utils/serviceIconsSimple";
+
 const ServiceItem = ({ service, onClick }) => {
 	const totalWidgets = service._count?.widgets ?? (service.widgets ? service.widgets.length : 0);
+
+	const ServiceIcon = getServiceIcon(service.name);
 
 	const activeInstances =
 		service.activeInstances ??
@@ -16,7 +20,7 @@ const ServiceItem = ({ service, onClick }) => {
 				className='w-10 h-10 rounded-lg flex items-center justify-center text-white font-semibold text-sm shrink-0'
 				style={{ backgroundColor: service.color }}
 			>
-				{service.icon}
+				<ServiceIcon className='w-5 h-5 text-blue-600' />
 			</div>
 
 			<div className='flex-1 min-w-0'>
