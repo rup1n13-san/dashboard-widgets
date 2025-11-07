@@ -1,34 +1,31 @@
-import {
-  Injectable,
-  BadRequestException,
-  InternalServerErrorException,
-} from '@nestjs/common';
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { HttpService } from '@nestjs/axios';
 import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class GithubService {
   private readonly baseUrl = 'https://api.github.com';
-  private readonly baseUrl = 'https://api.github.com';
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly http: HttpService,
-    private readonly httpService: HttpService,
     private readonly config: ConfigService,
   ) {}
 
   /** Gestion OAuth */
   async handleGithubCallback(code: string, userId: string) {
     try {
-      const clientId = this.config.get('GITHUB_CLIENT_ID');
-      const clientSecret = this.config.get('GITHUB_CLIENT_SECRET');
+      const clientId = this.config.get('GITHUB_SERVICE_CLIENT_ID');
+      const clientSecret = this.config.get('GITHUB_SERVICE_CLIENT_SECRET');
 
       const tokenResponse = await firstValueFrom(
         this.http.post(
@@ -41,7 +38,7 @@ export class GithubService {
           { headers: { Accept: 'application/json' } },
         ),
       );
-
+      console.log(tokenResponse);
       const accessToken = tokenResponse.data.access_token;
       if (!accessToken) throw new Error('No access token returned');
 
@@ -140,7 +137,7 @@ export class GithubService {
   async getRepositoriesAnyUser(username: string) {
     try {
       const url = `${this.baseUrl}/users/${username}/repos`;
-      const response = await firstValueFrom(this.httpService.get(url));
+      const response = await firstValueFrom(this.http.get(url));
       return response.data.map((repo) => ({
         name: repo.name,
         description: repo.description,
@@ -162,7 +159,7 @@ export class GithubService {
   async getLastCommitsAnyUser(owner: string, repo: string) {
     try {
       const url = `${this.baseUrl}/repos/${owner}/${repo}/commits`;
-      const response = await firstValueFrom(this.httpService.get(url));
+      const response = await firstValueFrom(this.http.get(url));
       return response.data.map((commit) => ({
         message: commit.commit.message,
         author: commit.commit.author.name,
@@ -199,6 +196,51 @@ export class GithubService {
       url: pr.html_url,
       state: pr.state,
       createdAt: pr.created_at,
+    }));
+  }
+
+  /** Récupère les notifications de l'utilisateur authentifié */
+  async getNotifications(
+    userId: string,
+    options?: {
+      all?: boolean;
+      participating?: boolean;
+      since?: string;
+      before?: string;
+      page?: number;
+      per_page?: number;
+    },
+  ) {
+    const token = await this.getUserToken(userId);
+
+    const params: Record<string, any> = {};
+    if (options?.all !== undefined) params.all = options.all;
+    if (options?.participating !== undefined)
+      params.participating = options.participating;
+    if (options?.since) params.since = options.since;
+    if (options?.before) params.before = options.before;
+    if (options?.page) params.page = options.page;
+    if (options?.per_page) params.per_page = options.per_page;
+
+    const response = await firstValueFrom(
+      this.http.get(`${this.baseUrl}/notifications`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+        },
+        params,
+      }),
+    );
+
+    // Return simplified shape
+    return response.data.map((n: any) => ({
+      id: n.id,
+      repository: n.repository?.full_name || n.repository?.name,
+      subject: n.subject?.title,
+      type: n.subject?.type,
+      unread: n.unread,
+      updatedAt: n.updated_at,
+      url: n.url,
     }));
   }
 }

@@ -1,4 +1,5 @@
 import GithubCommitsWidget from './GithubCommitsWidget';
+import GithubNotificationsWidget from './GithubNotificationsWidget';
 import GithubPRsWidget from './GithubPRsWidget';
 import GithubReposWidget from './GithubReposWidget';
 import GoogleSearchWidget from './GoogleSearchWidget';
@@ -11,6 +12,7 @@ const registry = {
 	random_quote: ZenQuotesWidget,
 	last_repositories: GithubReposWidget,
 	last_commits: GithubCommitsWidget,
+	notifications: GithubNotificationsWidget,
 	pull_requests: GithubPRsWidget
 };
 

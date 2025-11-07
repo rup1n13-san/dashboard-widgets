@@ -27,16 +27,39 @@ export class WidgetsService {
 
   // Widget Instances
   async getUserWidgetInstances(userId: string) {
-    return this.prisma.prismaClient.widgetInstance.findMany({
-      where: { userId },
-      include: {
-        widget: {
-          include: {
-            service: true,
+    try {
+      return await this.prisma.prismaClient.widgetInstance.findMany({
+        where: {
+          userId,
+        },
+        select: {
+          id: true,
+          userId: true,
+          widgetId: true,
+          config: true,
+          refreshRate: true,
+          lastData: true,
+          lastFetchedAt: true,
+          createdAt: true,
+          updatedAt: true,
+          widget: {
+            select: {
+              id: true,
+              name: true,
+              displayName: true,
+              description: true,
+              endpoint: true,
+              configSchema: true,
+              refreshRate: true,
+              service: true,
+            },
           },
         },
-      },
-    });
+      });
+    } catch (error) {
+      console.error('Error fetching widget instances:', error);
+      throw error;
+    }
   }
 
   async createWidgetInstance(userId: string, dto: CreateWidgetInstanceDto) {
