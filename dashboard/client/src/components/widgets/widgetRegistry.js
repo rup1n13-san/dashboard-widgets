@@ -6,6 +6,7 @@ import GithubUserReposWidget from './GithubUserReposWidget';
 import GoogleSearchWidget from './GoogleSearchWidget';
 import WidgetCard from './WidgetCard';
 import ZenQuotesWidget from './ZenQuotesWidget';
+import WeatherWidget from './WieatherCurrentWidget';
 
 // Registry mapping widget template `name` to widget component
 const registry = {
@@ -16,6 +17,7 @@ const registry = {
 	last_commits: GithubCommitsWidget,
 	notifications: GithubNotificationsWidget,
 	pull_requests: GithubPRsWidget,
+	weather_today: WeatherWidget,
 };
 
 export function getWidgetComponentByName(name) {
