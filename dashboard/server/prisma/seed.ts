@@ -45,7 +45,7 @@ async function main() {
           },
           {
             name: 'weather_forecast',
-            displayName: 'Prévisions météo (7 jours)',
+            displayName: 'Prévisions météo (5 jours)',
             endpoint: '/weather/forecast',
             configSchema: {
               type: 'object',

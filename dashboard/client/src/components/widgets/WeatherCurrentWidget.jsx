@@ -16,8 +16,10 @@ export default function WeatherWidget({
   onDelete,
   onRefresh,
   onSettings,
+  onUpdateInstanceConfig, // fonction pour mettre à jour la config de l'instance
 }) {
   const [weather, setWeather] = useState(null);
+  const [cityInput, setCityInput] = useState(instance?.config?.city || "Cotonou");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -29,46 +31,41 @@ export default function WeatherWidget({
     setError(null);
 
     try {
-      const city = instance?.config?.city || "Cotonou";
-      const { data } = await axiosClient.get(`/weather/current`, {
-        params: { city },
-      });
+      const city = cityInput.trim();
+      const { data } = await axiosClient.get(`/weather/current`, { params: { city } });
 
       if (isMountedRef.current) {
         setWeather(data);
         onRefresh?.(instance?.id);
+
+        // Sauvegarder la ville choisie dans la config de l'instance
+        onUpdateInstanceConfig?.({ city });
       }
     } catch (err) {
-      if (isMountedRef.current) {
-        setError("Impossible de charger la météo");
-      }
+      if (isMountedRef.current) setError("Impossible de charger la météo");
     } finally {
       if (isMountedRef.current) setIsLoading(false);
     }
   };
 
-  // Fetch au montage
   useEffect(() => {
     isMountedRef.current = true;
     fetchWeather();
-    return () => {
-      isMountedRef.current = false;
-    };
+    return () => { isMountedRef.current = false; };
   }, []);
 
-  // Auto-refresh
   useEffect(() => {
     if (!widget?.refreshRate) return;
 
-    const interval = setInterval(() => {
-      fetchWeather();
-    }, widget.refreshRate * 1000);
-
+    const interval = setInterval(() => fetchWeather(), widget.refreshRate * 1000);
     return () => clearInterval(interval);
   }, [widget?.refreshRate]);
 
+  const handleCityChange = (e) => setCityInput(e.target.value);
+  const handleCitySubmit = () => fetchWeather(true);
+
   return (
-    <div className="p-6 rounded-xl bg-gradient-to- from-blue-50 to-indigo-100 border border-blue-200 shadow-lg transition hover:shadow-xl">
+    <div className="p-6 rounded-xl bg-white border border-blue-200 shadow-lg transition hover:shadow-xl">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
@@ -92,35 +89,46 @@ export default function WeatherWidget({
             className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors group disabled:opacity-50"
             title="Actualiser maintenant"
           >
-            <RefreshCw
-              className={`w-4 h-4 text-gray-600 group-hover:text-gray-900 ${
-                isLoading ? "animate-spin" : ""
-              }`}
-            />
+            <RefreshCw className={`w-4 h-4 text-gray-600 ${isLoading ? "animate-spin" : ""}`} />
           </button>
           <button
             className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors group"
             onClick={() => onSettings?.(instance?.id)}
             title="Paramètres"
           >
-            <Settings className="w-4 h-4 text-gray-600 group-hover:text-gray-900" />
+            <Settings className="w-4 h-4 text-gray-600" />
           </button>
           <button
             onClick={() => onDelete?.(instance?.id)}
             className="p-1.5 rounded-lg hover:bg-red-50 transition-colors group"
             title="Supprimer"
           >
-            <X className="w-4 h-4 text-red-600 group-hover:text-red-700" />
+            <X className="w-4 h-4 text-red-600" />
           </button>
         </div>
+      </div>
+
+      {/* Input pour choisir la ville */}
+      <div className="mb-4 flex gap-2">
+        <input
+          type="text"
+          value={cityInput}
+          onChange={handleCityChange}
+          placeholder="Entrez une ville"
+          className="flex-1 p-2 border border-gray-300 rounded-lg text-sm"
+        />
+        <button
+          onClick={handleCitySubmit}
+          className="px-3 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition"
+        >
+          OK
+        </button>
       </div>
 
       {/* Content */}
       <div>
         {error && (
-          <div className="text-sm text-red-500 mb-3 p-2 bg-red-50 rounded-lg">
-            {error}
-          </div>
+          <div className="text-sm text-red-500 mb-3 p-2 bg-red-50 rounded-lg">{error}</div>
         )}
 
         {weather ? (
@@ -128,9 +136,7 @@ export default function WeatherWidget({
             <img src={weather.icon} alt="weather icon" className="w-16 h-16" />
             <h2 className="text-4xl font-bold text-gray-900">
               {weather.temperature}°
-              <span className="text-xl text-gray-500">
-                {weather.units || "C"}
-              </span>
+              <span className="text-xl text-gray-500">{weather.units || "C"}</span>
             </h2>
             <p className="text-gray-700 capitalize">{weather.description}</p>
 
@@ -154,8 +160,7 @@ export default function WeatherWidget({
         ) : (
           !error && (
             <div className="text-sm text-gray-500 flex items-center gap-2 justify-center">
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              Chargement...
+              <RefreshCw className="w-4 h-4 animate-spin" /> Chargement...
             </div>
           )
         )}
