@@ -1,15 +1,20 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 import {
+  BadRequestException,
   Controller,
   Get,
-  Query,
-  Req,
-  Res,
-  BadRequestException,
   Param,
+  Query,
+  Res,
+  UseGuards,
 } from '@nestjs/common';
-import { GithubService } from './github.service';
 import { ConfigService } from '@nestjs/config';
-import type { Response, Request } from 'express';
+import type { Response } from 'express';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { GithubService } from './github.service';
 
 @Controller('github')
 export class GithubController {
@@ -20,34 +25,42 @@ export class GithubController {
 
   /** Redirection vers GitHub OAuth */
   @Get('connect')
-  async connectToGithub(@Res() res: Response) {
-    const clientId = this.config.get('GITHUB_CLIENT_ID');
-    const redirectUri = this.config.get('GITHUB_CALLBACK_URL');
-    const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=repo user`;
-    return await res.redirect(url);
+  @UseGuards(JwtAuthGuard)
+  connectToGithub(@Res() res: Response) {
+    const clientId = this.config.get('GITHUB_SERVICE_CLIENT_ID');
+    const redirectUri = this.config.get('GITHUB_SERVICE_ACCESS_CALLBACK_URL');
+    const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=repo_user`;
+    return res.redirect(url);
   }
 
   /** Callback GitHub */
   @Get('callback')
-  async githubCallback(@Query('code') code: string, @Req() req: Request) {
+  @UseGuards(JwtAuthGuard)
+  async githubCallback(
+    @Query('code') code: string,
+    @Query('state') state: string,
+    @CurrentUser() user: any,
+  ) {
     if (!code) throw new BadRequestException('Code manquant dans le callback');
 
-    const userId = 'req.user.id';
+    // Prefer authenticated user from guard, otherwise use state param (we include user id in state)
+    const userId = user?.id || state;
+    console.log('github callback for userId', userId);
     return this.githubService.handleGithubCallback(code, userId);
   }
 
-  /**recuperer les repos */
+  /** recuperer les repos pour l'utilisateur authentifié */
   @Get('repositories')
-  async getRepositories(@Req() req: Request) {
-    const userId = 'req.user.id';
+  async getRepositories(@CurrentUser() user: any) {
+    const userId = user?.id;
     return this.githubService.getUserRepositories(userId);
   }
 
-  /** Récupère les commits */
+  /** Récupère les commits pour l'utilisateur authentifié */
   @Get('commits')
-  async getCommits(@Req() req: Request, @Query('repo') repo: string) {
+  async getCommits(@CurrentUser() user: any, @Query('repo') repo: string) {
     if (!repo) throw new BadRequestException('repo est requis');
-    const userId = 'req.user.id';
+    const userId = user?.id;
     return this.githubService.getLastCommits(userId, repo);
   }
 
@@ -59,11 +72,35 @@ export class GithubController {
     }
     return await this.githubService.getRepositoriesAnyUser(username);
   }
-  /** Récupère les pull requests */
+  /** Récupère les pull requests pour l'utilisateur authentifié */
   @Get('pulls')
-  async getPullRequests(@Req() req: Request, @Query('repo') repo: string) {
+  async getPullRequests(@CurrentUser() user: any, @Query('repo') repo: string) {
     if (!repo) throw new BadRequestException('repo est requis');
-    const userId = 'req.user.id';
+    const userId = user?.id;
     return this.githubService.getPullRequests(userId, repo);
+  }
+
+  /** Récupère les notifications pour l'utilisateur authentifié */
+  @Get('notifications')
+  async getNotifications(
+    @CurrentUser() user: any,
+    @Query('all') all: string,
+    @Query('participating') participating: string,
+    @Query('since') since: string,
+    @Query('before') before: string,
+    @Query('page') page: string,
+    @Query('per_page') per_page: string,
+  ) {
+    const userId = user?.id;
+    const options: any = {};
+    if (all !== undefined) options.all = all === 'true';
+    if (participating !== undefined)
+      options.participating = participating === 'true';
+    if (since) options.since = since;
+    if (before) options.before = before;
+    if (page) options.page = Number(page);
+    if (per_page) options.per_page = Number(per_page);
+
+    return this.githubService.getNotifications(userId, options);
   }
 }

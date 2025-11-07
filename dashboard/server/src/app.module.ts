@@ -11,6 +11,7 @@ import { AboutModule } from './about/about.module';
 import { UsersModule } from './users/users.module';
 import { WidgetsModule } from './widgets/widgets.module';
 import { ZenquotesModule } from './zenquotes/zenquotes.module';
+import { GithubModule } from './github/github.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ZenquotesModule } from './zenquotes/zenquotes.module';
     WidgetsModule,
     GoogleSearchModule,
     ZenquotesModule,
+    GithubModule,
   ],
   controllers: [AppController],
   providers: [AppService],
