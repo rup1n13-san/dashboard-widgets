@@ -14,9 +14,6 @@ export default function OAuthCallback() {
 			// Store the token
 			localStorage.setItem('token', token);
 
-			// Get user info from token
-			const tokenData = JSON.parse(atob(token.split('.')[1]));
-			console.log('Token Data:', tokenData);
 
 			// Load the user profile using the stored token
 			auth

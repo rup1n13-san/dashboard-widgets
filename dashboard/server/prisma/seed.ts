@@ -48,15 +48,15 @@ async function main() {
   console.log(trelloService);
 
   const googleSearchService = await prisma.service.upsert({
-    where: { name: 'google_web_search' },
+    where: { name: 'google' },
     update: {},
     create: {
-      name: 'google_web_search',
-      displayName: 'Google Web Search',
-      type: 'search',
+      name: 'google',
+      displayName: 'Google',
+      type: 'utility',
       requireAuth: false,
       authType: 'none',
-      apiBaseUrl: 'https://www.googleapis.com/customsearch/v1',
+      apiBaseUrl: 'https://www.googleapis.com',
       widgets: {
         create: [
           {
@@ -64,7 +64,7 @@ async function main() {
             displayName: 'Recherche Web',
             description:
               'Effectue une recherche web via Google Custom Search API',
-            endpoint: '',
+            endpoint: '/customsearch/v1',
             configSchema: {
               type: 'object',
               properties: {
@@ -169,6 +169,47 @@ async function main() {
 
   console.log(' Github service added successfully: ');
   console.log(githubService);
+
+  const zenQuotesService = await prisma.service.upsert({
+    where: { name: 'zenquotes' },
+    update: {},
+    create: {
+      name: 'zenquotes',
+      displayName: 'Zen Quotes',
+      type: 'education',
+      requireAuth: false,
+      authType: 'none',
+      apiBaseUrl: 'https://zenquotes.io/api',
+      widgets: {
+        create: [
+          {
+            name: 'random_quote',
+            displayName: 'Citation du jour',
+            description:
+              'Affiche une citation inspirante aléatoire tirée de ZenQuotes.io',
+            endpoint: '/random',
+            configSchema: {
+              type: 'object',
+              properties: {
+                keyword: {
+                  type: 'string',
+                  title: 'Mot-clé (optionnel)',
+                  description:
+                    'Filtrer les citations par mot-clé (ex: happiness, success)',
+                },
+              },
+              required: [],
+            },
+            refreshRate: 3600,
+          },
+        ],
+      },
+    },
+    include: { widgets: true },
+  });
+
+  console.log('Service ZenQuotes ajouté avec succès :');
+  console.log(zenQuotesService);
 }
 
 main()

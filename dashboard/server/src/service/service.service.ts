@@ -54,18 +54,26 @@ export class ServiceService {
     return service;
   }
 
-  // recuperer les services connectés
+  // recuperer les services connectés avec leurs widgets et instances
   async findConnectedServices(userId: string) {
-    return this.prisma.prismaClient.service.findMany({
+    const services = await this.prisma.prismaClient.service.findMany({
       where: {
         serviceConnection: {
           some: {
-            userId: userId, // Only find services connected to this user
+            userId: userId,
           },
         },
       },
       include: {
-        widgets: true,
+        widgets: {
+          include: {
+            instances: {
+              where: {
+                userId: userId,
+              },
+            },
+          },
+        },
         serviceConnection: {
           where: {
             userId: userId,
@@ -78,6 +86,16 @@ export class ServiceService {
         },
       },
     });
+
+    // Transform response to include widget instance counts
+    return services.map((service) => ({
+      ...service,
+      totalWidgets: service._count.widgets,
+      activeInstances: service.widgets.reduce(
+        (sum, widget) => sum + widget.instances.length,
+        0,
+      ),
+    }));
   }
 
   // recuperer service par son nom
