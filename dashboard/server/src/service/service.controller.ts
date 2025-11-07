@@ -1,7 +1,14 @@
-import { Controller, Delete, Get, Param, UseGuards } from '@nestjs/common';
-import { ServiceService } from './service.service';
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import {
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { ServiceService } from './service.service';
 
 @Controller('services')
 export class ServiceController {
@@ -33,6 +40,12 @@ export class ServiceController {
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return this.serviceService.findOne(id);
+  }
+
+  @Post(':id/connect')
+  @UseGuards(JwtAuthGuard)
+  async connectService(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.serviceService.getServiceConnectUrl(id, user.id);
   }
 
   @Delete(':id')

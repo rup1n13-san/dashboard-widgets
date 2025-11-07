@@ -98,8 +98,33 @@ export class ServiceService {
     }));
   }
 
-  // recuperer service par son nom
+  // Get OAuth connect URL for a service
+  async getServiceConnectUrl(
+    serviceId: string,
+    userId: string,
+  ): Promise<{ url: string }> {
+    const service = await this.prisma.prismaClient.service.findUnique({
+      where: { id: serviceId },
+    });
 
+    if (!service) {
+      throw new NotFoundException(`Service ${serviceId} not found`);
+    }
+
+    switch (service.name) {
+      case 'github':
+        return {
+          url: `http://localhost:3000/github/connect?state=${userId}`,
+        };
+      // Add cases for other OAuth services
+      default:
+        throw new NotFoundException(
+          `Connect URL not available for service ${service.name}`,
+        );
+    }
+  }
+
+  // recuperer service par son nom
   async findByName(name: string) {
     const service = await this.prisma.prismaClient.service.findUnique({
       where: { name },
