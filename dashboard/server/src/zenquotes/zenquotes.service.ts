@@ -58,7 +58,7 @@ export class ZenquotesService {
   private readonly apiUrl = 'https://zenquotes.io/api/random';
   private cache: QuoteCache | null = null;
 
-  // 2 minutes minimum cache to respect API rate limits
+  
   private readonly MIN_CACHE_DURATION = 2 * 60 * 1000; // 2 minutes
 
   // Track request times to prevent abuse

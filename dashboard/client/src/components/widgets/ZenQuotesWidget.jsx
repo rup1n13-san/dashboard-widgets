@@ -1,87 +1,59 @@
 import { Clock, RefreshCw, Settings, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axiosClient from '../../api/axiosClient';
-
-// Minimum manual refresh cooldown (2 minutes)
-const MIN_REFRESH_MS = 2 * 60 * 1000;
 
 export default function ZenQuotesWidget({ widget, instance, onDelete, onRefresh, onSettings }) {
 	const [quote, setQuote] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState(null);
 
-	
-
 	const isMountedRef = useRef(true);
-	const isLoadingRef = useRef(false);
-	const lastFetchRef = useRef(0); 
+	const lastFetchRef = useRef(0);
 
-	const fetchQuote = useCallback(async () => {
-		if (isLoadingRef.current) {
-			console.log('Request already in progress, skipping...');
-			return;
-		}
-
-		isLoadingRef.current = true;
+	// fonction de fetch (stable)
+	const fetchQuote = async (manual = false) => {
+		if (isLoading) return;
 		setIsLoading(true);
 		setError(null);
 		try {
 			const { data } = await axiosClient.get('/zenquotes/random');
-
 			if (isMountedRef.current) {
 				setQuote(data);
-				// record successful fetch time
 				lastFetchRef.current = Date.now();
-				if (onRefresh) onRefresh(instance?.id);
+				onRefresh?.(instance?.id);
 			}
 		} catch (err) {
-			console.error('Failed to fetch zenquote:', err);
-
 			if (isMountedRef.current) {
-				if (err.response?.status === 429) {
-					setError('Trop de requêtes. Veuillez patienter...');
-				} else {
-					setError('Impossible de charger la citation');
-				}
+				setError('Impossible de charger la citation');
 			}
 		} finally {
-			if (isMountedRef.current) {
-				setIsLoading(false);
-				isLoadingRef.current = false;
-			}
+			if (isMountedRef.current) setIsLoading(false);
 		}
-	}, [onRefresh, instance?.id]);
+	};
 
-	const handleManualRefresh = useCallback(() => {
-		if (isLoadingRef.current) return;
-
-		const now = Date.now();
-		const sinceLast = now - (lastFetchRef.current || 0);
-		if (sinceLast < MIN_REFRESH_MS) {
-			const remaining = Math.ceil((MIN_REFRESH_MS - sinceLast) / 1000);
-			setError(`Veuillez attendre ${remaining}s avant de rafraîchir`);
-			return;
-		}
-
-		// clear previous error and fetch
-		setError(null);
-		fetchQuote();
-	}, [fetchQuote]);
-
-	// Effet initial: charger une citation au montage seulement
+	// ✅ 1️⃣ Fetch au montage
 	useEffect(() => {
 		isMountedRef.current = true;
-
-		// premier chargement au montage
 		fetchQuote();
-
 		return () => {
 			isMountedRef.current = false;
 		};
-	}, [fetchQuote]);
+	}, []);
+
+	// ✅ 2️⃣ Auto-refresh via setInterval (basé sur widget.refreshRate)
+	useEffect(() => {
+		if (!widget?.refreshRate) return; // pas d'auto-refresh
+
+		const interval = setInterval(() => {
+			fetchQuote();
+		}, widget.refreshRate * 1000);
+
+		// Nettoyage quand le widget se démonte
+		return () => clearInterval(interval);
+	}, [widget?.refreshRate]); // se relance SEULEMENT si la fréquence change
 
 	return (
-		<div className='p-6 rounded-xl bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out'>
+		<div className='p-6 rounded-xl bg-white border border-gray-200 shadow-lg'>
 			{/* Header */}
 			<div className='flex items-start justify-between mb-4'>
 				<div className='flex items-center gap-3'>
@@ -96,7 +68,7 @@ export default function ZenQuotesWidget({ widget, instance, onDelete, onRefresh,
 
 				<div className='flex items-center gap-1'>
 					<button
-						onClick={handleManualRefresh}
+						onClick={() => fetchQuote(true)}
 						disabled={isLoading}
 						className='p-1.5 rounded-lg hover:bg-gray-100 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed'
 						title='Actualiser maintenant'
@@ -142,22 +114,19 @@ export default function ZenQuotesWidget({ widget, instance, onDelete, onRefresh,
 					)
 				)}
 
-				{/* Footer Info (manual refresh only) */}
+				{/* Footer Info */}
 				<div className='mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-400'>
 					<div className='flex items-center gap-1'>
 						<Clock className='w-3 h-3' />
-						<span>Refresh: 2 min (manuel)</span>
-					</div>
-					<div>
-						{/* show cooldown remaining if any */}
-						{lastFetchRef.current && Date.now() - lastFetchRef.current < MIN_REFRESH_MS ? (
-							<span className='text-emerald-600'>Cooldown actif</span>
-						) : (
-							<span className='text-gray-400'>Prêt</span>
-						)}
+						<span>
+							Auto-refresh :{' '}
+							{widget?.refreshRate ? `${widget.refreshRate}s` : 'désactivé (manuel uniquement)'}
+						</span>
 					</div>
 				</div>
 			</div>
 		</div>
 	);
 }
+
+
