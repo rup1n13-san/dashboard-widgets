@@ -67,10 +67,8 @@ export class GithubController {
   // recuperer les repos de n'omprte quel user
   @Get('repositories/:username')
   async getRepositoriesAny(@Param('username') username: string) {
-    if (!username) {
-      throw new BadRequestException('username is required');
-    }
-    return await this.githubService.getRepositoriesAnyUser(username);
+    if (!username) throw new BadRequestException('username est requis');
+    return this.githubService.getRepositoriesAnyUser(username);
   }
   /** Récupère les pull requests pour l'utilisateur authentifié */
   @Get('pulls')
