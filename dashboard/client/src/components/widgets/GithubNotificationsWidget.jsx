@@ -1,12 +1,35 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
-import { servicesApi } from '../../api/servicesApi';
+import toast from 'react-hot-toast';
+import { RefreshCw, Bell, ExternalLink } from 'lucide-react';
 
 export default function GithubNotificationsWidget({ widget, instance, onRefresh }) {
 	const [notifications, setNotifications] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState(null);
 	const [isConnected, setIsConnected] = useState(true);
+	const [searchParams, setSearchParams] = useSearchParams();
+
+	useEffect(() => {
+		const githubConnected = searchParams.get('github_connected');
+		const githubError = searchParams.get('github_error');
+
+		if (githubConnected === 'true') {
+			toast.success('GitHub connecté avec succès!');
+			setIsConnected(true);
+			searchParams.delete('github_connected');
+			setSearchParams(searchParams, { replace: true });
+			// Refresh notifications after successful connection
+			fetchNotifications();
+		}
+
+		if (githubError) {
+			toast.error(`Erreur: ${githubError}`);
+			searchParams.delete('github_error');
+			setSearchParams(searchParams, { replace: true });
+		}
+	}, []);
 
 	const fetchNotifications = useCallback(async () => {
 		setLoading(true);
@@ -19,7 +42,6 @@ export default function GithubNotificationsWidget({ widget, instance, onRefresh 
 		} catch (e) {
 			console.error(e);
 			const status = e?.response?.status;
-			// If backend indicates user is not connected (BadRequest from getUserToken) or unauthorized
 			if (status === 400 || status === 401) {
 				setIsConnected(false);
 				setNotifications([]);
@@ -33,54 +55,36 @@ export default function GithubNotificationsWidget({ widget, instance, onRefresh 
 
 	useEffect(() => {
 		fetchNotifications();
-	}, [fetchNotifications]);
+	}, []);
 
 	const handleConnect = async () => {
 		try {
-			// Use service id from widget.service to request a connect URL from backend
-			const serviceId = widget?.service?.id;
-			if (!serviceId) throw new Error('Service id missing');
-			// Try to call the generic services API connect helper (some projects
-			// implement an endpoint that returns the connect URL). If that isn't
-			// available, fall back to the GitHub-specific connect endpoint.
-			try {
-				const res = await servicesApi.connectService(serviceId);
-				const url = res.data?.url || res.data;
-				if (!url) throw new Error('No connect URL returned');
-				window.open(url, '_self');
-				return;
-			} catch (e) {
-				console.error('servicesApi.connectService fallback', e);
-				// fallback: open the backend GitHub connect route directly. This
-				// route expects the backend to redirect to GitHub and may require the
-				// user to be authenticated client-side (token sent by XHR won't be
-				// present on navigation). In that case the backend may accept a
-				// `state` param with the user id to link the callback — we don't
-				// have the user id here, so just open the route which works in many
-				// dev setups when the backend uses cookies or public connect flow.
-				const backend = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
-				window.open(`${backend}/github/connect`, '_self');
+			const res = await axiosClient.get('/github/connect');
+			const url = res.data?.url;
+
+			if (!url) {
+				throw new Error('URL OAuth non retournée');
 			}
+
+			// Redirect to GitHub OAuth
+			window.location.href = url;
 		} catch (e) {
-			console.error(e);
-			setError('Impossible de démarrer le processus de connexion');
+			console.error('Erreur de connexion GitHub:', e);
+			setError('Impossible de démarrer la connexion');
+			toast.error('Erreur de connexion GitHub');
 		}
 	};
 
 	const toHtmlUrl = (apiUrl, repository) => {
 		if (!apiUrl) return repository ? `https://github.com/${repository}` : null;
 		try {
-			// Typical API URLs are like: https://api.github.com/repos/:owner/:repo/issues/123
-			// Convert to https://github.com/:owner/:repo/issues/123
 			const u = new URL(apiUrl);
 			let path = u.pathname;
-			// Remove the /repos prefix
 			path = path.replace(/^\/repos\//, '/');
-			// Convert '/pulls/' to '/pull/' for HTML URLs
 			path = path.replace('/pulls/', '/pull/');
 			return `https://github.com${path}`;
 		} catch (e) {
-			console.error('toHtmlUrl error', e);
+			console.log(e);
 			return null;
 		}
 	};
@@ -103,26 +107,35 @@ export default function GithubNotificationsWidget({ widget, instance, onRefresh 
 			{error && <div className='text-sm text-red-500'>{error}</div>}
 
 			{loading ? (
-				<div className='text-sm text-gray-500'>Chargement...</div>
+				<div className='text-sm text-gray-500 flex items-center gap-2 justify-center py-8'>
+					<RefreshCw className='w-4 h-4 animate-spin' />
+					Chargement...
+				</div>
 			) : (
 				<div>
 					<div className='flex items-center justify-between mb-2'>
 						<div className='text-sm text-gray-600'>Notifications GitHub</div>
 						<div className='flex items-center gap-2'>
-							<div className='text-xs text-gray-500'>
+							<span className='text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded'>
 								{notifications.filter((n) => n.unread).length} non lus
-							</div>
-							<button
-								onClick={fetchNotifications}
-								className='px-2 py-1 bg-gray-100 rounded text-xs'
-							>
-								Refresh
-							</button>
+							</span>
+							<span className='text-xs text-gray-400'>sur {notifications.length} total</span>
 						</div>
+						<button
+							onClick={fetchNotifications}
+							disabled={loading}
+							className='px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs transition-colors disabled:opacity-50 flex items-center gap-1'
+						>
+							<RefreshCw className='w-3 h-3' />
+							Actualiser
+						</button>
 					</div>
 
 					{notifications.length === 0 ? (
-						<div className='text-sm text-gray-500'>Aucune notification.</div>
+						<div className='text-sm text-gray-500 text-center py-12'>
+							<Bell className='w-12 h-12 text-gray-300 mx-auto mb-3' />
+							<p>Aucune notification</p>
+						</div>
 					) : (
 						<ul className='space-y-2'>
 							{notifications.map((n) => {
