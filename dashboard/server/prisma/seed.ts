@@ -147,19 +147,26 @@ async function main() {
             refreshRate: 180,
           },
           {
-            name: 'pull_requests',
-            displayName: 'Pull Requests',
-            description: 'Affiche les pull requests ouvertes d’un dépôt GitHub',
-            endpoint: '/github/pulls',
+            name: 'notifications',
+            displayName: 'Notifications GitHub',
+            description:
+              "Affiche les notifications GitHub de l'utilisateur connecté",
+            endpoint: '/github/notifications',
             configSchema: {
               type: 'object',
               properties: {
-                owner: { type: 'string', title: 'Propriétaire du dépôt' },
-                repo: { type: 'string', title: 'Nom du dépôt' },
+                all: {
+                  type: 'boolean',
+                  title: 'Inclure toutes les notifications (all)',
+                },
+                participating: {
+                  type: 'boolean',
+                  title: 'Participating seulement',
+                },
               },
-              required: ['owner', 'repo'],
+              required: [],
             },
-            refreshRate: 300,
+            refreshRate: 60,
           },
         ],
       },

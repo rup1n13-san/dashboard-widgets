@@ -1,4 +1,5 @@
 import GithubCommitsWidget from './GithubCommitsWidget';
+import GithubNotificationsWidget from './GithubNotificationsWidget';
 import GithubPRsWidget from './GithubPRsWidget';
 import GithubMyReposWidget from './GithubMyReposWidget';
 import GithubUserReposWidget from './GithubUserReposWidget';
@@ -13,6 +14,7 @@ const registry = {
 	last_repositories: GithubUserReposWidget,
 	last_my_repositories: GithubMyReposWidget,
 	last_commits: GithubCommitsWidget,
+	notifications: GithubNotificationsWidget,
 	pull_requests: GithubPRsWidget,
 };
 
