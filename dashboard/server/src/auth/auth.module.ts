@@ -8,7 +8,7 @@ import { AuthService } from './auth.service';
 import { GithubStrategy } from './strategies/github.strategy';
 import { GoogleStrategy } from './strategies/google.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { MicrosoftStrategy } from './strategies/microsoft.strategy';
+
 
 @Module({
   imports: [
@@ -26,7 +26,7 @@ import { MicrosoftStrategy } from './strategies/microsoft.strategy';
     JwtStrategy,
     GoogleStrategy,
     GithubStrategy,
-    MicrosoftStrategy,
+
   ],
   exports: [AuthService],
 })
