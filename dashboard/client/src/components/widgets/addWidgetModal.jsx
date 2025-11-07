@@ -36,7 +36,12 @@ import { useState } from 'react';
         notion: [
         { id: 'notion-pages', name: 'Recent Pages', icon: '📄' },
         { id: 'notion-tasks', name: 'Tasks', icon: '✅' }
-        ]
+        ],
+        youtube: [
+        { id: 'youtube-stats', name: 'Channel Stats', icon: '📊' },
+        { id: 'youtube-videos', name: 'Latest Videos', icon: '🎥' },
+        ],
+
     };
 
     const handleServiceChange = (e) => {
@@ -45,10 +50,11 @@ import { useState } from 'react';
     };
 
     const handleNext = () => {
-        if (selectedService) {
-        setStep(2);
-        }
-    };
+  if (selectedService) {
+    setStep(2);
+  }
+};
+
 
     const handleBack = () => {
         setStep(1);

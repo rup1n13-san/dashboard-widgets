@@ -23,7 +23,8 @@
   },
   "prisma":{
     "seed": "ts-node prisma/seed.ts",
-    "seed:github": "ts-node prisma/seed/github.seed.ts"
+    "seed:github": "ts-node prisma/seed/github.seed.ts",
+    "seed:youtube": "ts-node prisma/seed/youtube.seed.ts"
     
   },
   "dependencies": {

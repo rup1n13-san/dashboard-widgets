@@ -10,6 +10,7 @@ import { TrelloModule } from './trello/trello.module';
 import { AboutModule } from './about/about.module';
 import { UsersModule } from './users/users.module';
 import { WidgetsModule } from './widgets/widgets.module';
+import { YoutubeModule } from './youtube/youtube.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { WidgetsModule } from './widgets/widgets.module';
     AboutModule,
     WidgetsModule,
     GoogleSearchModule,
+    YoutubeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
