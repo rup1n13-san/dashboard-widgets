@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
   BadRequestException,
   Controller,
@@ -23,65 +23,99 @@ export class GithubController {
     private readonly config: ConfigService,
   ) {}
 
-  /** Redirection vers GitHub OAuth */
+  /** Get GitHub OAuth URL - PROTECTED */
   @Get('connect')
   @UseGuards(JwtAuthGuard)
-  connectToGithub(@Res() res: Response) {
+  connectToGithub(@CurrentUser() user: any) {
     const clientId = this.config.get('GITHUB_SERVICE_CLIENT_ID');
     const redirectUri = this.config.get('GITHUB_SERVICE_ACCESS_CALLBACK_URL');
-    const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=repo_user`;
-    return res.redirect(url);
+
+    // Encode userId securely in state
+    const state = Buffer.from(
+      JSON.stringify({
+        userId: user?.id,
+        timestamp: Date.now(),
+      }),
+    ).toString('base64');
+
+    const url = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=repo user notifications&state=${state}`;
+
+    return { url };
   }
 
-  /** Callback GitHub */
+  /** Callback GitHub - NO AUTH GUARD */
   @Get('callback')
-  @UseGuards(JwtAuthGuard)
   async githubCallback(
     @Query('code') code: string,
     @Query('state') state: string,
-    @CurrentUser() user: any,
+    @Res() res: Response,
   ) {
-    if (!code) throw new BadRequestException('Code manquant dans le callback');
+    try {
+      if (!code) throw new BadRequestException('Code manquant');
+      if (!state) throw new BadRequestException('State manquant');
 
-    // Prefer authenticated user from guard, otherwise use state param (we include user id in state)
-    const userId = user?.id || state;
-    console.log('github callback for userId', userId);
-    return this.githubService.handleGithubCallback(code, userId);
+      // Decode and validate state
+      const decoded = JSON.parse(Buffer.from(state, 'base64').toString());
+      const userId = decoded.userId;
+      const timestamp = decoded.timestamp;
+
+      // Validate timestamp (10 minutes max)
+      if (Date.now() - timestamp > 10 * 60 * 1000) {
+        throw new BadRequestException('Session expirée, veuillez réessayer');
+      }
+
+      if (!userId) throw new BadRequestException('User ID manquant');
+
+      // Save connection
+      await this.githubService.handleGithubCallback(code, userId);
+
+      // Redirect to frontend with success
+      const frontendUrl =
+        this.config.get('FRONTEND_URL') || 'http://localhost:5173';
+      return res.redirect(`${frontendUrl}/?github_connected=true`);
+    } catch (error) {
+      console.error('GitHub callback error:', error);
+      const frontendUrl =
+        this.config.get('FRONTEND_URL') || 'http://localhost:5173';
+      return res.redirect(
+        `${frontendUrl}/?github_error=${encodeURIComponent(error.message)}`,
+      );
+    }
   }
 
-  /** recuperer les repos pour l'utilisateur authentifié */
+  /** Get repositories - PROTECTED */
   @Get('repositories')
+  @UseGuards(JwtAuthGuard)
   async getRepositories(@CurrentUser() user: any) {
-    const userId = user?.id;
-    return this.githubService.getUserRepositories(userId);
+    return this.githubService.getUserRepositories(user?.id);
   }
 
-  /** Récupère les commits pour l'utilisateur authentifié */
+  /** Get commits - PROTECTED */
   @Get('commits')
+  @UseGuards(JwtAuthGuard)
   async getCommits(@CurrentUser() user: any, @Query('repo') repo: string) {
     if (!repo) throw new BadRequestException('repo est requis');
-    const userId = user?.id;
-    return this.githubService.getLastCommits(userId, repo);
+    return this.githubService.getLastCommits(user?.id, repo);
   }
 
-  // recuperer les repos de n'omprte quel user
+  /** Get repositories for any user - PUBLIC */
   @Get('repositories/:username')
   async getRepositoriesAny(@Param('username') username: string) {
-    if (!username) {
-      throw new BadRequestException('username is required');
-    }
-    return await this.githubService.getRepositoriesAnyUser(username);
-  }
-  /** Récupère les pull requests pour l'utilisateur authentifié */
-  @Get('pulls')
-  async getPullRequests(@CurrentUser() user: any, @Query('repo') repo: string) {
-    if (!repo) throw new BadRequestException('repo est requis');
-    const userId = user?.id;
-    return this.githubService.getPullRequests(userId, repo);
+    if (!username) throw new BadRequestException('username is required');
+    return this.githubService.getRepositoriesAnyUser(username);
   }
 
-  /** Récupère les notifications pour l'utilisateur authentifié */
+  /** Get pull requests - PROTECTED */
+  @Get('pulls')
+  @UseGuards(JwtAuthGuard)
+  async getPullRequests(@CurrentUser() user: any, @Query('repo') repo: string) {
+    if (!repo) throw new BadRequestException('repo est requis');
+    return this.githubService.getPullRequests(user?.id, repo);
+  }
+
+  /** Get notifications - PROTECTED */
   @Get('notifications')
+  @UseGuards(JwtAuthGuard)
   async getNotifications(
     @CurrentUser() user: any,
     @Query('all') all: string,
