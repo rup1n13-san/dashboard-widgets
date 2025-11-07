@@ -28,4 +28,8 @@ import { ZenquotesModule } from './zenquotes/zenquotes.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule {
+  // configure(consumer: MiddlewareConsumer) {
+  // consumer.apply(AuthMiddleware).forRoutes('*');
+  // }
+}

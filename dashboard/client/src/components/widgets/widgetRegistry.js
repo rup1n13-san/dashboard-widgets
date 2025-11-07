@@ -1,6 +1,7 @@
 import GithubCommitsWidget from './GithubCommitsWidget';
 import GithubPRsWidget from './GithubPRsWidget';
-import GithubReposWidget from './GithubReposWidget';
+import GithubMyReposWidget from './GithubMyReposWidget';
+import GithubUserReposWidget from './GithubUserReposWidget';
 import GoogleSearchWidget from './GoogleSearchWidget';
 import WidgetCard from './WidgetCard';
 import ZenQuotesWidget from './ZenQuotesWidget';
@@ -9,9 +10,10 @@ import ZenQuotesWidget from './ZenQuotesWidget';
 const registry = {
 	web_search: GoogleSearchWidget,
 	random_quote: ZenQuotesWidget,
-	last_repositories: GithubReposWidget,
+	last_repositories: GithubUserReposWidget,
+	last_my_repositories: GithubMyReposWidget,
 	last_commits: GithubCommitsWidget,
-	pull_requests: GithubPRsWidget
+	pull_requests: GithubPRsWidget,
 };
 
 export function getWidgetComponentByName(name) {
