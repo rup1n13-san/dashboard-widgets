@@ -12,12 +12,12 @@ export default function GithubCommitsWidget({ widget, instance, onRefresh }) {
 	const widgetsCtx = useWidgets();
 
 	const fetchCommits = useCallback(
-		async (o, r) => {
-			if (!o || !r) return;
+		async (r) => {
+			if (!r) return;
 			setLoading(true);
 			setError(null);
 			try {
-				const res = await axiosClient.get('/github/commits', { params: { owner: o, repo: r } });
+				const res = await axiosClient.get(`/github/commits?repo=${r}`);
 				setCommits(res.data || []);
 				if (onRefresh) onRefresh(instance?.id);
 			} catch (e) {
@@ -37,13 +37,13 @@ export default function GithubCommitsWidget({ widget, instance, onRefresh }) {
 	}, [instance?.config?.owner, instance?.config?.repo, fetchCommits]);
 
 	const handleSaveAndFetch = async () => {
-		if (!owner || !repo) return;
+		if (!repo) return;
 		try {
 			await widgetsCtx.updateWidget(instance.id, { config: { owner, repo } });
-			fetchCommits(owner, repo);
+			fetchCommits(repo);
 		} catch (e) {
 			console.error(e);
-			setError('Impossible d\u2019enregistrer la configuration');
+			setError('Impossible d\'enregistrer la configuration');
 		}
 	};
 

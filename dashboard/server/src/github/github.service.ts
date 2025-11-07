@@ -38,7 +38,7 @@ export class GithubService {
           { headers: { Accept: 'application/json' } },
         ),
       );
-      console.log(tokenResponse);
+      //console.log(tokenResponse);
       const accessToken = tokenResponse.data.access_token;
       if (!accessToken) throw new Error('No access token returned');
 
