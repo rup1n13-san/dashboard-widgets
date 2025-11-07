@@ -16,13 +16,21 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const checkAuth = async () => {
       const token = localStorage.getItem('auth_token');
-      if (token) {
+      const storedUserId = localStorage.getItem('userId'); // Vérification du userId
+
+      if (token && storedUserId) {
         try {
           const { data } = await authApi.getProfile();
           setUser(data);
         } catch (error) {
+          // Nettoyage si le token n'est plus valide
           localStorage.removeItem('auth_token');
+          localStorage.removeItem('userId'); 
         }
+      } else {
+         // S'assurer que les deux sont effacés si l'un manque
+         localStorage.removeItem('auth_token');
+         localStorage.removeItem('userId');
       }
       setLoading(false);
     };
@@ -35,9 +43,20 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await authApi.login(email, password);
       localStorage.setItem('auth_token', data.token);
+      
+      // 🚨 CORRECTION CRUCIALE: Stocker l'ID de l'utilisateur
+      if (data.user && data.user.id) {
+          localStorage.setItem('userId', data.user.id);
+      } else {
+           // Fallback pour les noms de champs courants
+           localStorage.setItem('userId', data.user._id || data.user.uid);
+      }
+      
       setUser(data.user);
       toast.success('Connexion réussie!');
       navigate('/');
+      
+      return true; 
     } catch (error) {
       toast.error('Email ou mot de passe incorrect');
       throw error;
@@ -57,6 +76,8 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     localStorage.removeItem('auth_token');
+    // 🚨 Effacer le userId lors de la déconnexion
+    localStorage.removeItem('userId'); 
     setUser(null);
     navigate('/login');
   };
@@ -85,3 +106,5 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
+
+export const useAuth = () => useContext(AuthContext);

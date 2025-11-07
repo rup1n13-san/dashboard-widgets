@@ -10,7 +10,7 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import OAuthCallback from './pages/auth/OAuthCallback';
 import Sidebar from './components/layout/Sidebar';
-
+import TrelloCallbackPage from './pages/TrelloCallbackPage';
 function App() {
 	return (
 		<AuthProvider>
@@ -21,6 +21,7 @@ function App() {
 						<Routes>
 							<Route path='/login' element={<Login />} />
 							<Route path='/register' element={<Register />} />
+							<Route path="/trello-callback" element={<TrelloCallbackPage />} />
 							<Route path='/auth/success' element={<OAuthCallback />} />
 							<Route
 								path='/'

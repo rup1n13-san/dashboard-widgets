@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
@@ -24,8 +28,7 @@ export class TrelloService {
       where: { name: 'trello' },
     });
 
-    if (!service)
-      throw new InternalServerErrorException('Service Trello non trouvé');
+    if (!service) throw new NotFoundException('Trello service not found');
 
     return this.prisma.prismaClient.serviceConnection.upsert({
       where: { userId_serviceId: { userId, serviceId: service.id } },
@@ -57,17 +60,14 @@ export class TrelloService {
     const service = await this.prisma.prismaClient.service.findUnique({
       where: { name: 'trello' },
     });
-    if (!service)
-      throw new InternalServerErrorException('Service Trello non trouvé');
+    if (!service) throw new NotFoundException('Trello service not found');
 
     const connection =
       await this.prisma.prismaClient.serviceConnection.findFirst({
         where: { userId, serviceId: service.id },
       });
     if (!connection)
-      throw new InternalServerErrorException(
-        'Utilisateur non connecté à Trello',
-      );
+      throw new UnauthorizedException('User not connected to Trello');
 
     return connection;
   }
