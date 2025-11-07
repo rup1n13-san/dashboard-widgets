@@ -30,4 +30,8 @@ import { GithubModule } from './github/github.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule {
+  // configure(consumer: MiddlewareConsumer) {
+  // consumer.apply(AuthMiddleware).forRoutes('*');
+  // }
+}
