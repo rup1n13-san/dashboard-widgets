@@ -12,6 +12,7 @@ import { UsersModule } from './users/users.module';
 import { WidgetsModule } from './widgets/widgets.module';
 import { ZenquotesModule } from './zenquotes/zenquotes.module';
 import { GithubModule } from './github/github.module';
+import { WeatherModule } from './weather/weather.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { GithubModule } from './github/github.module';
     GoogleSearchModule,
     ZenquotesModule,
     GithubModule,
+    WeatherModule,
   ],
   controllers: [AppController],
   providers: [AppService],
