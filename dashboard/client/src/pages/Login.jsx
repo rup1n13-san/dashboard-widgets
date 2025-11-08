@@ -23,7 +23,7 @@ export function Login() {
 	};
 
 	const handleOAuthLogin = (provider) => {
-		window.location.href = `http://localhost:3000/auth/${provider}`;
+		window.location.href = `http://localhost:8080/auth/${provider}`;
 	};
 
 	return (

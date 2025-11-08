@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Créer une instance axios avec la configuration de base
 const axiosClient = axios.create({
-	baseURL: 'http://localhost:3000', // L'URL de notre backend NestJS
+	baseURL: 'http://localhost:8080', // L'URL de notre backend NestJS
 	headers: {
 		'Content-Type': 'application/json'
 	}

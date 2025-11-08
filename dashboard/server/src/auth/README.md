@@ -26,17 +26,17 @@ EMAIL_FROM=noreply@example.com
 # Google
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
-GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
+GOOGLE_CALLBACK_URL=http://localhost:8080/auth/google/callback
 
 # GitHub
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
-GITHUB_CALLBACK_URL=http://localhost:3000/auth/github/callback
+GITHUB_CALLBACK_URL=http://localhost:8080/auth/github/callback
 
 # Microsoft
 MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
-MICROSOFT_CALLBACK_URL=http://localhost:3000/auth/microsoft/callback
+MICROSOFT_CALLBACK_URL=http://localhost:8080/auth/microsoft/callback
 ```
 
 ## How to run
@@ -48,7 +48,7 @@ npm install
 npm run start:dev
 ```
 
-The service will run on `http://localhost:3000` by default.
+The service will run on `http://localhost:8080` by default.
 
 ## OAuth endpoints
 

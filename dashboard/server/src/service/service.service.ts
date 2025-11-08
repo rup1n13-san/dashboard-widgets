@@ -114,7 +114,7 @@ export class ServiceService {
     switch (service.name) {
       case 'github':
         return {
-          url: `http://localhost:3000/github/connect?state=${userId}`,
+          url: `http://localhost:8080/github/connect?state=${userId}`,
         };
       // Add cases for other OAuth services
       default:
