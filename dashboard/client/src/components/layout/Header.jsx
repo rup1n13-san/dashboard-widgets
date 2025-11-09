@@ -1,7 +1,9 @@
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
-const Header = ({ onAddWidget, onToggleSidebar, onToggleTheme }) => {
-	const { user } = useAuth();
+const Header = ({ onAddWidget, onToggleSidebar }) => {
+	const { user, logout } = useAuth();
+	const navigate = useNavigate();
 
 	return (
 		<header className='sticky top-0 z-20 bg-white border-b border-gray-200 px-4 md:px-8 py-3 md:py-4'>
@@ -46,12 +48,23 @@ const Header = ({ onAddWidget, onToggleSidebar, onToggleTheme }) => {
 				{/* actions */}
 				<div className='flex items-center gap-4'>
 					{/* Add Widget Button */}
+
+					{/* Logout Button */}
 					<button
-						onClick={onAddWidget}
-						className='hidden md:flex items-center gap-2 cursor-pointer bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors'
+						onClick={() => {
+							logout();
+							navigate('/login', { replace: true });
+						}}
+						className='inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors'
 					>
-						<span className='text-lg font-bold'>+</span>
-						Ajouter
+						<svg className='w-5 h-5' viewBox='0 0 20 20' fill='currentColor'>
+							<path
+								fillRule='evenodd'
+								d='M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z'
+								clipRule='evenodd'
+							/>
+						</svg>
+						<span>Se déconnecter</span>
 					</button>
 
 					{/* User Menu */}

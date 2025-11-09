@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateWidgetInstanceDto } from './dto/create-widget-instance.dto';
 import { UpdateWidgetInstanceDto } from './dto/update-widget-instance.dto';
@@ -63,6 +67,13 @@ export class WidgetsService {
   }
 
   async createWidgetInstance(userId: string, dto: CreateWidgetInstanceDto) {
+    // Validate userId
+    if (!userId) {
+      console.error('createWidgetInstance called without userId, dto=', dto);
+      throw new UnauthorizedException(
+        'User must be authenticated to add widget instances',
+      );
+    }
     // Verify widget exists
     const widget = await this.prisma.prismaClient.widget.findUnique({
       where: { id: dto.widgetId },
@@ -73,10 +84,14 @@ export class WidgetsService {
     // Create instance with default refresh rate if not provided
     return this.prisma.prismaClient.widgetInstance.create({
       data: {
-        userId,
-        widgetId: dto.widgetId,
-        config: dto.config,
-        refreshRate: dto.refreshRate ?? widget.refreshRate ?? 300, // default 5 minutes
+        user: {
+          connect: { id: userId },
+        },
+        widget: {
+          connect: { id: dto.widgetId },
+        },
+        config: dto.config || {},
+        refreshRate: dto.refreshRate ?? widget.refreshRate ?? 600, // default 10 minutes
       },
       include: {
         widget: {

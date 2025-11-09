@@ -26,13 +26,15 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		// Gérer les erreurs communes ici (401, 403, etc.)
+		// Si on reçoit une erreur 401, le token est invalide ou expiré
+		if (error.response && error.response.status === 401) {
+			localStorage.removeItem('token');
+			// Ne pas rediriger ici, laisser le contexte d'authentification gérer cela
+			return Promise.reject(error);
+		}
+		// Gérer les autres erreurs
 		if (error.response) {
 			switch (error.response.status) {
-				case 401:
-					// Gérer l'expiration du token
-					localStorage.removeItem('token');
-					break;
 				case 403:
 					console.error('Accès interdit');
 					break;

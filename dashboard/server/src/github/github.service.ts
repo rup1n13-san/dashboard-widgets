@@ -88,6 +88,7 @@ export class GithubService {
 
   /** recuperer les repos l'user connecté */
   async getUserRepositories(userId: string) {
+    console.log('Fetching repositories for user:', userId);
     const token = await this.getUserToken(userId);
 
     const response = await firstValueFrom(
@@ -211,7 +212,9 @@ export class GithubService {
       per_page?: number;
     },
   ) {
+    console.log('Getting notifications for user:', userId);
     const token = await this.getUserToken(userId);
+    console.log('Got GitHub token:', token?.slice(0, 10) + '...');
 
     const params: Record<string, any> = {};
     if (options?.all !== undefined) params.all = options.all;

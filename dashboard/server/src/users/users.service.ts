@@ -19,6 +19,8 @@ export class UsersService {
         id: true,
         username: true,
         email: true,
+        isEmailVerified: true,
+        provider: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -32,6 +34,8 @@ export class UsersService {
         id: true,
         username: true,
         email: true,
+        isEmailVerified: true,
+        provider: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -61,11 +65,14 @@ export class UsersService {
         username: createUserDto.username,
         email: createUserDto.email,
         password: hashedPassword,
+        isEmailVerified: false,
       },
       select: {
         id: true,
         username: true,
         email: true,
+        isEmailVerified: true,
+        provider: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -186,7 +193,18 @@ export class UsersService {
   }
 
   async findById(id: string) {
-    return this.prisma.prismaClient.user.findUnique({ where: { id } });
+    return this.prisma.prismaClient.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        provider: true,
+        isEmailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
   }
 
   async findByEmail(email: string) {

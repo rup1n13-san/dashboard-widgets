@@ -1,10 +1,10 @@
+import { Bell, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useSearchParams } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
-import toast from 'react-hot-toast';
-import { RefreshCw, Bell, ExternalLink } from 'lucide-react';
 
-export default function GithubNotificationsWidget({ widget, instance, onRefresh }) {
+export default function GithubNotificationsWidget({ onDelete, instance, onRefresh }) {
 	const [notifications, setNotifications] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState(null);
@@ -90,7 +90,7 @@ export default function GithubNotificationsWidget({ widget, instance, onRefresh 
 	};
 
 	return (
-		<div>
+		<div className='relative p-6 rounded-xl bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out'>
 			{!isConnected && (
 				<div className='mb-3'>
 					<div className='text-sm text-gray-600'>
@@ -113,21 +113,33 @@ export default function GithubNotificationsWidget({ widget, instance, onRefresh 
 				</div>
 			) : (
 				<div>
-					<div className='flex items-center justify-between mb-2'>
-						<div className='text-sm text-gray-600'>Notifications GitHub</div>
+					<div className='flex items-center justify-between mb-4'>
 						<div className='flex items-center gap-2'>
-							<span className='text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded'>
-								{notifications.filter((n) => n.unread).length} non lus
-							</span>
-							<span className='text-xs text-gray-400'>sur {notifications.length} total</span>
+							<Bell className='w-5 h-5 text-gray-400' />
+							<div className='text-sm font-medium text-gray-700'>Notifications GitHub</div>
+						</div>
+						<div className='flex items-center gap-3'>
+							<div className='flex items-center gap-2'>
+								<span className='text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full'>
+									{notifications.filter((n) => n.unread).length} non lus
+								</span>
+								<span className='text-xs text-gray-400'>sur {notifications.length}</span>
+							</div>
+							<button
+								onClick={fetchNotifications}
+								disabled={loading}
+								className='p-1.5 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50'
+								title='Actualiser'
+							>
+								<RefreshCw className='w-4 h-4 text-gray-500' />
+							</button>
 						</div>
 						<button
-							onClick={fetchNotifications}
-							disabled={loading}
-							className='px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs transition-colors disabled:opacity-50 flex items-center gap-1'
+							onClick={() => onDelete(instance?.id)}
+							className='p-1.5 rounded-lg hover:bg-red-50 transition-colors group'
+							title='Supprimer'
 						>
-							<RefreshCw className='w-3 h-3' />
-							Actualiser
+							<X className='w-4 h-4 text-red-600 group-hover:text-red-700' />
 						</button>
 					</div>
 

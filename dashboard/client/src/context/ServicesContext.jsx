@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { servicesApi } from '../api/servicesApi';
+import { useAuth } from '../hooks/useAuth';
 
 const ServicesContext = createContext(null);
 
@@ -9,9 +10,13 @@ export function ServicesProvider({ children }) {
 	const [connectedServices, setConnectedServices] = useState([]);
 	const [loading, setLoading] = useState(true);
 
+	const { user } = useAuth();
+
 	useEffect(() => {
-		loadServices();
-	}, []);
+		if (user?.isEmailVerified) {
+			loadServices();
+		}
+	}, [user]);
 
 	const loadServices = async () => {
 		try {
@@ -25,6 +30,9 @@ export function ServicesProvider({ children }) {
 			setConnectedServices(connectedResponse.data);
 		} catch (error) {
 			console.error('Failed to load services:', error);
+			if (!user?.isEmailVerified) {
+				return; // Silent fail if email not verified
+			}
 			toast.error('Failed to load services');
 		} finally {
 			setLoading(false);

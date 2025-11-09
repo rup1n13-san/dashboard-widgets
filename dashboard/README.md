@@ -168,5 +168,3 @@ docker run -p 5173:5173 -v $(pwd)/client:/usr/src/app:cached dashboard-client
 ```
 
 ## À propos des secrets
-
-Ne poussez jamais `server/.env` sur un dépôt public. Remplacez les valeurs sensibles par des placeholders avant tout commit, ou ajoutez `server/.env` dans `.gitignore`.

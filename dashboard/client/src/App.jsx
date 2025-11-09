@@ -7,10 +7,11 @@ import Layout from './components/layout/layout';
 import { ServicesProvider } from './context/ServicesContext';
 import { WidgetsProvider } from './context/WidgetsContext';
 import { AuthProvider } from './hooks/useAuth';
+import OAuthCallback from './pages/auth/OAuthCallback';
+import EmailVerification from './pages/EmailVerification';
 import HomePage from './pages/HomePage';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
-import OAuthCallback from './pages/auth/OAuthCallback';
 
 function App() {
 	return (
@@ -23,6 +24,7 @@ function App() {
 							<Routes>
 								<Route path='/login' element={<Login />} />
 								<Route path='/register' element={<Register />} />
+								<Route path='/verify-email' element={<EmailVerification />} />
 								<Route path='/auth/success' element={<OAuthCallback />} />
 								<Route
 									path='/'

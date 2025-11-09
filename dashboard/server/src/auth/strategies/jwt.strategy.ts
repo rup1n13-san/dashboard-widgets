@@ -1,8 +1,8 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
+import { Request } from 'express';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PrismaService } from '../../prisma/prisma.service';
-import { Request } from 'express';
 
 // Fonction pour extraire le JWT depuis les cookies
 const jwtCookieExtractor = (req: Request): string | null => {
@@ -18,7 +18,6 @@ const jwtCookieExtractor = (req: Request): string | null => {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  /*Une stratégie est un ensemble de règles et de processus qui déterminent comment vérifier l'identité d'un utilisateur et gérer sa session*/
   constructor(private prisma: PrismaService) {
     super({
       // Extraire le JWT depuis le cookie OU le header Authorization (pour Postman)
@@ -32,21 +31,14 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    // payload contient : { sub: userId, email, role }
-    const user = await this.prisma.prismaClient.user.findUnique({
-      where: { id: payload.sub },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-      },
-    });
-
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
-
-    // Ces données seront disponibles dans request.user
-    return user;
+    // Retourner directement le payload du JWT
+    // Cela garantit que nous avons toujours accès à sub dans les controllers
+    return {
+      sub: payload.sub,
+      id: payload.sub,
+      email: payload.email,
+      username: payload.username,
+      isEmailVerified: payload.isEmailVerified,
+    };
   }
 }

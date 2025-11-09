@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 import { LockIcon, LogInIcon, MailIcon } from 'lucide-react';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export function Login() {
@@ -9,6 +10,13 @@ export function Login() {
 	const [password, setPassword] = useState('');
 	const { login, isLoginLoading, loginError } = useAuth();
 	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
+
+	useEffect(() => {
+		if (searchParams.get('emailVerified')) {
+			toast.success('Email vérifié avec succès! Vous pouvez maintenant vous connecter.');
+		}
+	}, [searchParams]);
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();

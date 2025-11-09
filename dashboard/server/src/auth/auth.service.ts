@@ -13,6 +13,7 @@ import { JwtService } from '@nestjs/jwt';
 import { randomBytes } from 'crypto';
 import { EmailService } from '../email/email.service';
 import { UsersService } from '../users/users.service';
+import { User } from './types';
 
 /**
  * AuthService handles all authentication logic
@@ -152,16 +153,35 @@ export class AuthService {
   }
 
   /**
+   *
+   */
+  async getUserProfile(userId: string) {
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      provider: user.provider,
+      isEmailVerified: user.isEmailVerified,
+      createdAt: user.createdAt,
+    };
+  }
+
+  /**
    * Generate JWT token and format auth response
    * @private
    */
-  private generateAuthResponse(user: any) {
+  private generateAuthResponse(user: User) {
     // JWT payload (keep it minimal for performance)
     const payload = {
       sub: user.id,
       email: user.email,
       username: user.username,
       provider: user.provider,
+      isEmailVerified: user.isEmailVerified,
     };
 
     // Sign JWT with 7-day expiration

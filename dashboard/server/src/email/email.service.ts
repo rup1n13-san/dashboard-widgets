@@ -18,16 +18,16 @@ export class EmailService {
   }
 
   async sendVerificationEmail(email: string, token: string, username: string) {
-    const verificationUrl = `${process.env.FRONTEND_URL || 'http://localhost:8080'}/auth/verify-email?token=${token}`;
+    const verificationUrl = `${process.env.BACKEND_URL || 'http://localhost:8080'}/auth/verify-email?token=${token}`;
 
     const mailOptions = {
       from: process.env.EMAIL_FROM || 'noreply@showtime.com',
       to: email,
-      subject: 'Vérification de votre compte ShowTime',
+      subject: 'Vérification de votre compte Dashboard',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2>Bonjour ${username},</h2>
-          <p>Merci de vous être inscrit sur ShowTime !</p>
+          <p>Merci de vous être inscrit sur Dashboard !</p>
           <p>Pour activer votre compte, veuillez cliquer sur le lien ci-dessous :</p>
           <a href="${verificationUrl}" 
              style="display: inline-block; padding: 10px 20px; background-color: #4CAF50; 

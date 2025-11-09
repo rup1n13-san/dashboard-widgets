@@ -4,14 +4,17 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Post,
   Query,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import type { Response } from 'express';
+import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { LoginDto } from './dto/login.dto';
@@ -22,7 +25,10 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly usersService: UsersService,
+  ) {}
 
   // NOTE: This microservice exposes a pure JSON API. Frontend handles UI.
 
@@ -39,8 +45,15 @@ export class AuthController {
 
   @Get('verify-email')
   @HttpCode(HttpStatus.OK)
-  async verifyEmail(@Query() verifyEmailDto: VerifyEmailDto) {
-    return await this.authService.verifyEmail(verifyEmailDto);
+  async verifyEmail(
+    @Query() verifyEmailDto: VerifyEmailDto,
+    @Res() res: Response,
+  ) {
+    await this.authService.verifyEmail(verifyEmailDto);
+    // Redirect to frontend with success flag
+    return res.redirect(
+      `${process.env.FRONTEND_URL || 'http://localhost:5173'}/login?emailVerified=true`,
+    );
   }
 
   /**
@@ -53,7 +66,9 @@ export class AuthController {
   async resendVerification(
     @Body() resendVerificationDto: ResendVerificationDto,
   ) {
-    return await this.authService.resendVerificationEmail(resendVerificationDto);
+    return await this.authService.resendVerificationEmail(
+      resendVerificationDto,
+    );
   }
 
   /**
@@ -75,10 +90,30 @@ export class AuthController {
    */
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  getProfile(@CurrentUser() user: any) {
-    return {
-      user,
-    };
+  async getProfile(@CurrentUser() user: { sub: string }) {
+    try {
+      if (!user?.sub) {
+        throw new UnauthorizedException('Invalid user token data');
+      }
+
+      const userId = user.sub;
+      console.log('Fetching user profile for ID:', userId);
+
+      // Charger les données fraîches de l'utilisateur depuis la base de données
+      const freshUser = await this.usersService.findById(userId);
+
+      if (!freshUser) {
+        throw new NotFoundException('User not found');
+      }
+
+      return {
+        user: freshUser,
+        isAuthenticated: true,
+      };
+    } catch (error) {
+      console.error('Error in getProfile:', error);
+      throw error;
+    }
   }
 
   // Password reset flows are triggered via email links; frontend will handle the views.
@@ -110,7 +145,7 @@ export class AuthController {
 
   @Get('google/callback')
   @UseGuards(AuthGuard('google'))
-  async googleCallback(@Req() req: any, @Res() res: Response) {
+  async googleCallback(@Req() req: { user: any }, @Res() res: Response) {
     const result = await this.authService.oauthLogin(req.user);
 
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -127,7 +162,7 @@ export class AuthController {
 
   @Get('github/callback')
   @UseGuards(AuthGuard('github'))
-  async githubCallback(@Req() req: any, @Res() res: Response) {
+  async githubCallback(@Req() req: { user: any }, @Res() res: Response) {
     const result = await this.authService.oauthLogin(req.user);
     return res.redirect(
       `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,
@@ -142,7 +177,7 @@ export class AuthController {
 
   @Get('microsoft/callback')
   @UseGuards(AuthGuard('microsoft'))
-  async microsoftCallback(@Req() req: any, @Res() res: Response) {
+  async microsoftCallback(@Req() req: { user: any }, @Res() res: Response) {
     const result = await this.authService.oauthLogin(req.user);
     return res.redirect(
       `${process.env.FRONTEND_URL}/auth/success?token=${result.access_token}`,

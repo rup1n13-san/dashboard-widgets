@@ -17,5 +17,9 @@ export default function PrivateRoute({ children }) {
 		return <Navigate to='/login' replace />;
 	}
 
+	if (!user.isEmailVerified) {
+		return <Navigate to='/verify-email' replace />;
+	}
+
 	return children;
 }
