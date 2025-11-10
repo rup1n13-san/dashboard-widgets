@@ -137,7 +137,6 @@ export class UsersService {
       user = await this.prisma.prismaClient.user.create({
         data: {
           email,
-          // username is required in the Prisma schema, ensure we provide a string
           username: username ?? email.split('@')[0],
           provider,
           providerId,

@@ -26,11 +26,8 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		// Si on reçoit une erreur 401, le token est invalide ou expiré
 		if (error.response && error.response.status === 401) {
 			localStorage.removeItem('token');
-			// Ne pas rediriger ici, laisser le contexte d'authentification gérer cela
-			return Promise.reject(error);
 		}
 		// Gérer les autres erreurs
 		if (error.response) {

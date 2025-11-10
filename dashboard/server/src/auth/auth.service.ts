@@ -121,7 +121,6 @@ export class AuthService {
       oauthUser.providerId,
       oauthUser.username,
     );
-    // Reuse your existing JWT response logic
     return this.generateAuthResponse(user);
   }
 
@@ -175,7 +174,7 @@ export class AuthService {
    * @private
    */
   private generateAuthResponse(user: User) {
-    // JWT payload (keep it minimal for performance)
+    // JWT payload
     const payload = {
       sub: user.id,
       email: user.email,
@@ -187,7 +186,6 @@ export class AuthService {
     // Sign JWT with 7-day expiration
     const accessToken = this.jwtService.sign(payload);
 
-    // Return token and sanitized user object (no password)
     //The generated JWT consists of three parts separated by dots: header, payload, and signature
     return {
       access_token: accessToken,

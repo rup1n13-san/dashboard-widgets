@@ -30,8 +30,6 @@ export class AuthController {
     private readonly usersService: UsersService,
   ) {}
 
-  // NOTE: This microservice exposes a pure JSON API. Frontend handles UI.
-
   /**
    *
    * @param registerDto object
