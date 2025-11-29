@@ -1,0 +1,22 @@
+# Se placer dans le dossier dashboard
+cd dashboard
+
+# Lancer les deux services (backend + frontend) avec les variables d'environnement
+docker compose --env-file ./server/.env up --build
+
+# Pour arrêter les conteneurs
+docker compose down
+
+# Pour relancer les conteneurs
+docker compose restart
+
+# Pour rallumer le projet/apres redemarage
+docker compose up -d
+
+#verification
+docker ps
+
+
+#voir les log
+docker compose logs -f
+

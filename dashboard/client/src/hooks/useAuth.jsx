@@ -20,9 +20,15 @@ function useProvideAuth() {
 		}
 		try {
 			const { data } = await authApi.me();
-			setUser(data.user);
+			if (data?.user) {
+				setUser(data.user);
+			} else {
+				console.warn('No user data received');
+				localStorage.removeItem('token');
+				setUser(null);
+			}
 		} catch (err) {
-			console.warn('Failed to load profile', err);
+			console.error('Failed to load profile:', err?.response?.data || err.message);
 			localStorage.removeItem('token');
 			setUser(null);
 		} finally {

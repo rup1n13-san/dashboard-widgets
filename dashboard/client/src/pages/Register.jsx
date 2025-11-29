@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { LockIcon, MailIcon, UserIcon, UserPlusIcon } from 'lucide-react';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
@@ -25,6 +26,7 @@ export function Register() {
 		}
 		try {
 			await register({ username, email, password, confirmPassword });
+			toast.success('Registration successful! Please check your email to verify your account.');
 			// after register go to login
 			window.location.href = '/login';
 		} catch (err) {

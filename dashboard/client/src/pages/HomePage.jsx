@@ -106,13 +106,6 @@ const HomePage = () => {
 						<div className='text-6xl mb-4 opacity-50'>📊</div>
 						<h3 className='text-xl font-semibold text-gray-900 mb-2'>Aucun widget</h3>
 						<p className='text-gray-500 mb-6'>Ajoutez votre premier widget pour commencer</p>
-						<button
-							onClick={handleAddWidget}
-							className='flex items-center gap-2 bg-primary bg-purple-700 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-colors'
-						>
-							<span className='text-lg'>+</span>
-							Ajouter un widget
-						</button>
 					</div>
 				)}
 			</div>

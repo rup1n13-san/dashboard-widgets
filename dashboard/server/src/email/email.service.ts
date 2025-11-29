@@ -18,16 +18,16 @@ export class EmailService {
   }
 
   async sendVerificationEmail(email: string, token: string, username: string) {
-    const verificationUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/auth/verify-email?token=${token}`;
+    const verificationUrl = `${process.env.BACKEND_URL || 'http://localhost:8080'}/auth/verify-email?token=${token}`;
 
     const mailOptions = {
       from: process.env.EMAIL_FROM || 'noreply@showtime.com',
       to: email,
-      subject: 'Vérification de votre compte ShowTime',
+      subject: 'Vérification de votre compte Dashboard',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2>Bonjour ${username},</h2>
-          <p>Merci de vous être inscrit sur ShowTime !</p>
+          <p>Merci de vous être inscrit sur Dashboard !</p>
           <p>Pour activer votre compte, veuillez cliquer sur le lien ci-dessous :</p>
           <a href="${verificationUrl}" 
              style="display: inline-block; padding: 10px 20px; background-color: #4CAF50; 
@@ -68,7 +68,7 @@ export class EmailService {
             <li>Gérer vos réservations</li>
             <li>Recevoir des notifications</li>
           </ul>
-          <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/login" 
+          <a href="${process.env.FRONTEND_URL || 'http://localhost:8080'}/login" 
              style="display: inline-block; padding: 10px 20px; background-color: #2196F3; 
                     color: white; text-decoration: none; border-radius: 5px; margin: 20px 0;">
             Se connecter
@@ -87,7 +87,7 @@ export class EmailService {
 
   //Email de réinitialisation de mot de passe
   async sendPasswordResetEmail(email: string, token: string, username: string) {
-    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/auth/reset-password?token=${token}`;
+    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:8080'}/auth/reset-password?token=${token}`;
 
     const mailOptions = {
       from: process.env.EMAIL_FROM || 'noreply@showtime.com',
@@ -120,8 +120,8 @@ export class EmailService {
       await this.transporter.sendMail(mailOptions);
       console.log(` Reset email sent to ${email}`);
     } catch (error) {
-      console.error(" Error sending email:", error);
-      throw new Error("Impossible to send reset email");
+      console.error(' Error sending email:', error);
+      throw new Error('Impossible to send reset email');
     }
   }
 
@@ -136,7 +136,7 @@ export class EmailService {
           <h2>Bonjour ${username},</h2>
           <p>Votre mot de passe a été modifié avec succès.</p>
           <p>Si vous n'êtes pas à l'origine de cette modification, contactez-nous immédiatement.</p>
-          <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/login" 
+          <a href="${process.env.FRONTEND_URL || 'http://localhost:8080'}/login" 
              style="display: inline-block; padding: 10px 20px; background-color: #2196F3; 
                     color: white; text-decoration: none; border-radius: 5px; margin: 20px 0;">
             Se connecter

@@ -43,7 +43,6 @@ export class GithubController {
     return { url };
   }
 
-  /** Callback GitHub - NO AUTH GUARD */
   @Get('callback')
   async githubCallback(
     @Query('code') code: string,

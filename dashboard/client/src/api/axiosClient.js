@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Créer une instance axios avec la configuration de base
 const axiosClient = axios.create({
-	baseURL: 'http://localhost:3000', // L'URL de notre backend NestJS
+	baseURL: 'http://localhost:8080', // L'URL de notre backend NestJS
 	headers: {
 		'Content-Type': 'application/json'
 	}
@@ -26,13 +26,12 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
 	(response) => response,
 	(error) => {
-		// Gérer les erreurs communes ici (401, 403, etc.)
+		if (error.response && error.response.status === 401) {
+			localStorage.removeItem('token');
+		}
+		// Gérer les autres erreurs
 		if (error.response) {
 			switch (error.response.status) {
-				case 401:
-					// Gérer l'expiration du token
-					localStorage.removeItem('token');
-					break;
 				case 403:
 					console.error('Accès interdit');
 					break;

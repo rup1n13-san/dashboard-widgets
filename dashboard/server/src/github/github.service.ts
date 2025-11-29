@@ -38,7 +38,7 @@ export class GithubService {
           { headers: { Accept: 'application/json' } },
         ),
       );
-      console.log(tokenResponse);
+      //console.log(tokenResponse);
       const accessToken = tokenResponse.data.access_token;
       if (!accessToken) throw new Error('No access token returned');
 
@@ -88,6 +88,7 @@ export class GithubService {
 
   /** recuperer les repos l'user connecté */
   async getUserRepositories(userId: string) {
+    console.log('Fetching repositories for user:', userId);
     const token = await this.getUserToken(userId);
 
     const response = await firstValueFrom(
@@ -200,27 +201,10 @@ export class GithubService {
   }
 
   /** Récupère les notifications de l'utilisateur authentifié */
-  async getNotifications(
-    userId: string,
-    options?: {
-      all?: boolean;
-      participating?: boolean;
-      since?: string;
-      before?: string;
-      page?: number;
-      per_page?: number;
-    },
-  ) {
+  async getNotifications(userId: string) {
+    console.log('Getting notifications for user:', userId);
     const token = await this.getUserToken(userId);
-
-    const params: Record<string, any> = {};
-    if (options?.all !== undefined) params.all = options.all;
-    if (options?.participating !== undefined)
-      params.participating = options.participating;
-    if (options?.since) params.since = options.since;
-    if (options?.before) params.before = options.before;
-    if (options?.page) params.page = options.page;
-    if (options?.per_page) params.per_page = options.per_page;
+    console.log('Got GitHub token:', token?.slice(0, 10) + '...');
 
     const response = await firstValueFrom(
       this.http.get(`${this.baseUrl}/notifications`, {
@@ -228,7 +212,7 @@ export class GithubService {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
         },
-        params,
+        params: { per_page: 10, page: 1 },
       }),
     );
 
