@@ -1,11 +1,101 @@
-# Dashboard — Guide d'exécution et de dockerisation
+# Dashboard — Application Web Personnalisable
 
-Ce dépôt contient une application fullstack "Dashboard" composée de :
+## 📋 Description du Projet
 
-- backend : microservice NestJS situé dans `server/` (API d'authentification, services, intégrations).
-- frontend : application React + Vite située dans `client/`.
+Ce projet est une application web de type **Dashboard** (inspirée de Netvibes) permettant aux utilisateurs de créer un tableau de bord personnalisé avec des widgets provenant de différents services.
 
-Objectif de ce README : expliquer comment lancer le projet en local, et fournir toutes les commandes Docker utiles pour la dockerisation (développement & production).
+L'application fullstack est composée de :
+
+- **Backend** : API REST NestJS située dans `server/` (authentification, gestion des services, widgets et intégrations tierces)
+- **Frontend** : Application React + Vite située dans `client/` (interface utilisateur interactive et responsive)
+
+### Fonctionnalités Principales
+
+- ✅ **Authentification** : Inscription/connexion classique (email/password) + OAuth2 (Google, GitHub)
+- ✅ **Gestion des Services** : Connexion à des services tiers (GitHub, Trello, etc.)
+- ✅ **Widgets Configurables** : Ajout, configuration et suppression de widgets personnalisés
+- ✅ **Rafraîchissement Automatique** : Timer pour mettre à jour les données des widgets
+- ✅ **Dashboard Personnalisable** : Déplacement et organisation des widgets selon vos besoins
+
+## 🎯 Services et Widgets Disponibles
+
+### 1. **Weather Service** (Service Public - Sans connexion requise)
+
+**Description** : Affiche les données météorologiques en temps réel.
+
+**Widgets disponibles :**
+- **Current Weather** : Température et conditions actuelles pour une ville donnée
+- **Weather Forecast** : Prévisions météo sur plusieurs jours
+
+**Paramètres de configuration :**
+- `city` (string) : Nom de la ville
+
+---
+
+### 2. **GitHub Service** (Service Privé - OAuth2 requis)
+
+**Description** : Intégration avec GitHub pour afficher les informations de vos dépôts et notifications.
+
+**Widgets disponibles :**
+- **User Repositories** : Liste de vos dépôts GitHub avec statistiques (stars, forks, langage)
+- **Last Commits** : Affiche les derniers commits d'un dépôt
+- **Pull Requests** : Liste des pull requests ouvertes
+- **Notifications** : Affiche vos notifications GitHub non lues
+
+**Paramètres de configuration :**
+- `repo` (string) : Nom du dépôt (pour commits et pull requests)
+- `username` (string) : Nom d'utilisateur GitHub (optionnel pour repos publics)
+
+**Connexion** : OAuth2 via `/github/connect`
+
+---
+
+### 3. **Trello Service** (Service Privé - OAuth requis)
+
+**Description** : Intégration avec Trello pour gérer vos tableaux et cartes.
+
+**Widgets disponibles :**
+- **Trello Boards** : Liste de vos tableaux Trello
+- **Trello Cards** : Affiche les cartes d'un tableau spécifique
+
+**Paramètres de configuration :**
+- `boardId` (string) : ID du tableau Trello
+
+**Connexion** : OAuth via `/trello/connect`
+
+---
+
+### 4. **ZenQuotes Service** (Service Public)
+
+**Description** : Affiche des citations inspirantes aléatoires.
+
+**Widgets disponibles :**
+- **Random Quote** : Citation aléatoire avec auteur
+
+**Paramètres de configuration :**
+- Aucun paramètre requis
+- Rafraîchissement automatique configurable
+
+**Note** : Chaque widget affiche une citation différente grâce au système de pool de citations.
+
+---
+
+### 5. **Google Search Service** (Service Public)
+
+**Description** : Effectue des recherches Google et affiche les résultats.
+
+**Widgets disponibles :**
+- **Search Results** : Affiche les résultats de recherche pour une requête
+
+**Paramètres de configuration :**
+- `query` (string) : Termes de recherche
+- `num` (number) : Nombre de résultats (optionnel, défaut: 10)
+
+---
+
+## 🔧 Guide d'Exécution
+
+Objectif de cette section : expliquer comment lancer le projet en local, et fournir toutes les commandes Docker utiles pour la dockerisation (développement & production).
 
 ## Ports utilisés
 

@@ -201,10 +201,21 @@ export class GithubService {
   }
 
   /** Récupère les notifications de l'utilisateur authentifié */
-  async getNotifications(userId: string) {
+  async getNotifications(userId: string, options: any = {}) {
     console.log('Getting notifications for user:', userId);
     const token = await this.getUserToken(userId);
     console.log('Got GitHub token:', token?.slice(0, 10) + '...');
+
+    const params: any = {
+      per_page: options.per_page || 10,
+      page: options.page || 1,
+    };
+
+    if (options.all !== undefined) params.all = options.all;
+    if (options.participating !== undefined)
+      params.participating = options.participating;
+    if (options.since) params.since = options.since;
+    if (options.before) params.before = options.before;
 
     const response = await firstValueFrom(
       this.http.get(`${this.baseUrl}/notifications`, {
@@ -212,7 +223,7 @@ export class GithubService {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
         },
-        params: { per_page: 10, page: 1 },
+        params,
       }),
     );
 

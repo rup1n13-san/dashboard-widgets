@@ -67,8 +67,8 @@ export class WeatherService {
         .slice(0, days)
         .map(([date, values]) => ({
           date,
-          tempMin: Math.round(Math.min(...values.map(v => v.main.temp_min))),
-          tempMax: Math.round(Math.max(...values.map(v => v.main.temp_max))),
+          tempMin: Math.round(Math.min(...values.map((v) => v.main.temp_min))),
+          tempMax: Math.round(Math.max(...values.map((v) => v.main.temp_max))),
           description: values[0].weather[0].description,
           icon: `https://openweathermap.org/img/wn/${values[0].weather[0].icon}@2x.png`,
         }));

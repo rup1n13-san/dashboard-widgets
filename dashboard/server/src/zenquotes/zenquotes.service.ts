@@ -55,15 +55,11 @@ interface QuoteCache {
 @Injectable()
 export class ZenquotesService {
   private readonly logger = new Logger(ZenquotesService.name);
-  private readonly apiUrl = 'https://zenquotes.io/api/random';
-  private cache: QuoteCache | null = null;
-
-  
-  private readonly MIN_CACHE_DURATION = 2 * 60 * 1000; // 2 minutes
-
-  // Track request times to prevent abuse
-  private lastRequestTime = 0;
-  private readonly MIN_REQUEST_INTERVAL = 30 * 1000; // 30 seconds between requests
+  private readonly apiUrl = 'https://zenquotes.io/api/quotes';
+  private quotesPool: QuoteCache['quote'][] = [];
+  private lastPoolFetch = 0;
+  private readonly POOL_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes
+  private readonly MIN_REQUEST_INTERVAL = 30 * 1000; // 30 seconds between API requests
 
   constructor(private readonly http: HttpService) {}
 
@@ -71,126 +67,115 @@ export class ZenquotesService {
     try {
       const now = Date.now();
 
-      // Check if cache is still valid
-      if (this.cache && now - this.cache.timestamp < this.MIN_CACHE_DURATION) {
+      // Refresh pool if empty or too old
+      if (
+        this.quotesPool.length === 0 ||
+        now - this.lastPoolFetch > this.POOL_REFRESH_INTERVAL
+      ) {
+        await this.refreshQuotesPool();
+      }
+
+      // Return a random quote from the pool
+      if (this.quotesPool.length > 0) {
+        const randomIndex = Math.floor(Math.random() * this.quotesPool.length);
+        const quote = this.quotesPool[randomIndex];
         this.logger.debug(
-          `Returning cached quote (age: ${Math.floor((now - this.cache.timestamp) / 1000)}s)`,
+          `Returning quote ${randomIndex + 1}/${this.quotesPool.length} from pool`,
         );
-        return this.cache.quote;
+        return quote;
       }
 
-      // Rate limiting: prevent requests too close together
-      const timeSinceLastRequest = now - this.lastRequestTime;
-      if (timeSinceLastRequest < this.MIN_REQUEST_INTERVAL) {
-        this.logger.warn(
-          `Request too soon (${timeSinceLastRequest}ms ago), using stale cache`,
-        );
-        if (this.cache) {
-          return this.cache.quote;
-        }
-        throw new Error(
-          'Veuillez patienter avant de faire une nouvelle requête',
-        );
-      }
+      throw new Error('No quotes available in pool');
+    } catch (error) {
+      this.logger.error(`Error getting quote: ${error.message}`, error.stack);
+      throw new Error('Impossible de charger une citation pour le moment');
+    }
+  }
 
-      // Fetch new quote from API
-      this.logger.log('Fetching new quote from ZenQuotes API');
-      this.lastRequestTime = now;
+  private async refreshQuotesPool(): Promise<void> {
+    const now = Date.now();
+    const timeSinceLastRequest = now - this.lastPoolFetch;
+
+    if (timeSinceLastRequest < this.MIN_REQUEST_INTERVAL) {
+      this.logger.warn(
+        `Pool refresh too soon (${timeSinceLastRequest}ms ago), skipping`,
+      );
+      return;
+    }
+
+    try {
+      this.logger.log('Refreshing quotes pool from ZenQuotes API');
+      this.lastPoolFetch = now;
 
       const { data } = await this.http.axiosRef.get(this.apiUrl, {
-        timeout: 5000, // 5 second timeout
+        timeout: 5000,
         headers: {
           'User-Agent': 'Dashboard-Widget/1.0',
         },
       });
 
-      const rawQuote = Array.isArray(data) ? data[0] : data;
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error('Invalid response from API');
+      }
 
-      const formattedQuote = {
+      this.quotesPool = data.map((rawQuote: any) => ({
         quote: rawQuote.q,
         author: rawQuote.a,
         html: rawQuote.h,
         source: 'ZenQuotes.io',
-      };
+      }));
 
-      // Update cache
-      this.cache = {
-        quote: formattedQuote,
-        timestamp: now,
-      };
-
-      this.logger.log(
-        `Quote cached successfully: "${formattedQuote.quote.substring(0, 50)}..."`,
-      );
-      return formattedQuote;
+      this.logger.log(`Pool refreshed with ${this.quotesPool.length} quotes`);
     } catch (error) {
-      this.logger.error(`Error fetching quote: ${error.message}`, error.stack);
+      this.logger.error(
+        `Error refreshing quotes pool: ${error.message}`,
+        error.stack,
+      );
 
-      // Handle rate limiting (429)
       if (error.response?.status === 429) {
         this.logger.warn('Rate limited by ZenQuotes API');
-
-        // Return stale cache if available
-        if (this.cache) {
-          this.logger.debug('Returning stale cache due to rate limit');
-          return this.cache.quote;
-        }
-
         throw new Error(
           'Limite de requêtes atteinte. Veuillez réessayer dans quelques minutes.',
         );
       }
 
-      // Handle timeout
       if (error.code === 'ECONNABORTED') {
         this.logger.error('Request timeout');
-
-        if (this.cache) {
-          return this.cache.quote;
-        }
-
         throw new Error("Délai d'attente dépassé. Veuillez réessayer.");
       }
 
-      // Return stale cache for any other error
-      if (this.cache) {
-        this.logger.debug('Returning stale cache due to error');
-        return this.cache.quote;
-      }
-
-      throw new Error('Impossible de charger une citation pour le moment');
+      throw error;
     }
   }
 
   /**
-   * Get cache status for debugging/monitoring
+   * Get pool status for debugging/monitoring
    */
-  getCacheStatus(): {
-    hasCache: boolean;
-    cacheAge?: number;
-    isValid?: boolean;
+  getPoolStatus(): {
+    poolSize: number;
+    lastRefresh?: number;
+    ageInSeconds?: number;
   } {
-    if (!this.cache) {
-      return { hasCache: false };
+    if (!this.quotesPool.length) {
+      return { poolSize: 0 };
     }
 
     const now = Date.now();
-    const age = now - this.cache.timestamp;
-    const isValid = age < this.MIN_CACHE_DURATION;
+    const age = now - this.lastPoolFetch;
 
     return {
-      hasCache: true,
-      cacheAge: Math.floor(age / 1000), // in seconds
-      isValid,
+      poolSize: this.quotesPool.length,
+      lastRefresh: this.lastPoolFetch,
+      ageInSeconds: Math.floor(age / 1000),
     };
   }
 
   /**
-   * Clear cache (useful for testing or admin operations)
+   * Clear pool (useful for testing or admin operations)
    */
-  clearCache(): void {
-    this.logger.log('Cache cleared manually');
-    this.cache = null;
-    this.lastRequestTime = 0;
+  clearPool(): void {
+    this.logger.log('Pool cleared manually');
+    this.quotesPool = [];
+    this.lastPoolFetch = 0;
   }
 }
