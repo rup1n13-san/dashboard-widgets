@@ -46,26 +46,6 @@ docker compose up --build
 
 Frontend on `http://localhost:5173`, backend on `http://localhost:8080`.
 
-## Team
-
-Built by three people on a pull-request workflow — 77 commits, 15 feature branches, 18 PRs.
-
-- **Carmel Houessou** ([@Carmelle-h](https://github.com/Carmelle-h))
-- **Nervely Jean-Charles** ([@charly-cyber](https://github.com/charly-cyber))
-- **Rupinie ADJOHOU** ([@rup1n13-san](https://github.com/rup1n13-san))
-
-The git history is intact and is the accurate record of who did what — it is a better
-source than this section.
-
-### What I worked on (Rupinie)
-
-Project initialization on both sides, the authentication layer (OAuth strategies and JWT
-session handling), the service and widget layer, and the widget registry / renderer
-extensibility design. I built the Google Search and ZenQuotes integrations, and worked on
-the GitHub integration and the Prisma schema and seed alongside Carmel. Carmel built the
-weather service and much of the GitHub widget work; Nervely built the Trello service and
-the Docker Compose setup. Carmel and I both reviewed and merged the team's pull requests.
-
 ## Note on this repository
 
 This is a mirror of a coursework repository that lives in a private Epitech organisation,
